@@ -2,12 +2,16 @@
 
 import logging
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI
+from fastapi.staticfiles import StaticFiles
 
 from app.api.routes import router
+from app.api.dashboard_routes import dashboard_router
 from app.config import get_settings
 from app.database.connection import create_tables
+from app.templates_config import templates  # noqa: F401 - exported for other modules
 
 settings = get_settings()
 
@@ -17,6 +21,9 @@ logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
 )
 logger = logging.getLogger(__name__)
+
+# Static file paths
+BASE_DIR = Path(__file__).resolve().parent
 
 
 @asynccontextmanager
@@ -38,7 +45,12 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# Mount static files
+app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
+
+# Include routers
 app.include_router(router, prefix="/api/v1")
+app.include_router(dashboard_router, prefix="/dashboard", tags=["dashboard"])
 
 
 @app.get("/")
@@ -49,4 +61,5 @@ async def root():
         "version": "0.1.0",
         "docs": "/docs",
         "health": "/api/v1/health",
+        "dashboard": "/dashboard",
     }

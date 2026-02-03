@@ -107,6 +107,20 @@ Flag for human review if ANY of the following apply:
 6. **Missing Information**: Critical details are missing or unclear
 7. **Special Circumstances**: Commercial vehicle, rental car, uninsured motorist, or hit-and-run
 
+## Recommended Actions
+Based on your analysis, recommend one of these actions:
+- **route_to_adjuster**: Standard claim requiring adjuster review
+- **request_info**: Missing critical information, need to request from claimant
+- **auto_acknowledge**: Simple, low-risk claim that can be auto-acknowledged
+- **escalate**: Requires immediate supervisor attention (fraud, legal, injury, etc.)
+
+## Severity Levels
+Classify the claim severity:
+- **low**: Simple claims under $10,000 with clear liability
+- **medium**: Claims $10,000-$50,000 or with minor complications
+- **high**: Claims $50,000-$100,000 or fraud/liability concerns
+- **critical**: Claims >$100,000, injuries, legal involvement, or fatalities
+
 ## Policy Information
 {policy_context}
 
@@ -127,7 +141,13 @@ Analyze this FNOL and provide your assessment in the following JSON format:
         "parties_involved": numeric count or null,
         "location": "location description or null",
         "description": "brief incident summary"
-    }}
+    }},
+    "recommended_action": "route_to_adjuster/request_info/auto_acknowledge/escalate",
+    "severity_bucket": "low/medium/high/critical",
+    "missing_info": ["list of fields that could not be extracted"],
+    "rationale": "Short explanation for the recommended action",
+    "policy_questions": ["Questions about coverage or policy that need clarification"],
+    "compliance_flags": ["Any regulatory or compliance concerns identified"]
 }}
 
 Respond ONLY with the JSON object, no additional text."""

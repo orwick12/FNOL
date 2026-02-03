@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Analytics - FNOL Processing{% endblock %}
+
+{% block content %}
+<h1>Analytics</h1>
+
+<!-- Summary Stats -->
+<div class="stats-grid">
+    <article class="stat-card">
+        <h3>{{ total_claims }}</h3>
+        <p>Total Claims</p>
+    </article>
+    <article class="stat-card">
+        <h3>{{ auto_approve_rate }}%</h3>
+        <p>Auto-Approve Rate</p>
+    </article>
+    <article class="stat-card">
+        <h3>{{ avg_confidence }}%</h3>
+        <p>Avg. Confidence</p>
+    </article>
+</div>
+
+<div class="grid">
+    <!-- Status Distribution -->
+    <article>
+        <header>
+            <strong>Claims by Status</strong>
+        </header>
+        <div class="chart-container">
+            <table role="grid">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Count</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for status, count in status_data.items() %}
+                    <tr>
+                        <td>
+                            <span class="badge badge-{{ status.replace('_', '-') }}">
+                                {{ status.replace('_', ' ').title() }}
+                            </span>
+                        </td>
+                        <td>{{ count }}</td>
+                        <td>{{ (count / total_claims * 100)|round(1) if total_claims > 0 else 0 }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <!-- Severity Distribution -->
+    <article>
+        <header>
+            <strong>Claims by Severity</strong>
+        </header>
+        <div class="chart-container">
+            <table role="grid">
+                <thead>
+                    <tr>
+                        <th>Severity</th>
+                        <th>Count</th>
+                        <th>Percentage</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for severity, count in severity_data.items() %}
+                    <tr>
+                        <td>
+                            <span class="badge severity-{{ severity }}">
+                                {{ severity.title() }}
+                            </span>
+                        </td>
+                        <td>{{ count }}</td>
+                        <td>{{ (count / total_claims * 100)|round(1) if total_claims > 0 else 0 }}%</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </article>
+</div>
+
+<!-- Recommended Actions Distribution -->
+<article>
+    <header>
+        <strong>AI Recommended Actions</strong>
+    </header>
+    <div class="chart-container">
+        <table role="grid">
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Count</th>
+                    <th>Percentage</th>
+                    <th>Visual</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for action, count in action_data.items() %}
+                <tr>
+                    <td>
+                        <span class="badge action-{{ action }}">
+                            {{ action.replace('_', ' ').title() }}
+                        </span>
+                    </td>
+                    <td>{{ count }}</td>
+                    <td>{{ (count / total_claims * 100)|round(1) if total_claims > 0 else 0 }}%</td>
+                    <td style="width: 200px;">
+                        <div class="confidence-bar" style="height: 20px;">
+                            <div class="confidence-fill confidence-medium"
+                                 style="width: {{ (count / total_claims * 100)|round(0)|int if total_claims > 0 else 0 }}%;"></div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</article>
+
+<!-- Key Metrics Explanation -->
+<article>
+    <header>
+        <strong>Understanding the Metrics</strong>
+    </header>
+    <div class="grid">
+        <div>
+            <h4>Auto-Approve Rate</h4>
+            <p>Percentage of claims that were recommended for automatic acknowledgment without human review. A higher rate indicates the system is handling more routine claims automatically.</p>
+        </div>
+        <div>
+            <h4>Average Confidence</h4>
+            <p>The mean confidence score across all analyzed claims. Higher confidence indicates the AI model is more certain about its assessments.</p>
+        </div>
+    </div>
+    <div class="grid">
+        <div>
+            <h4>Severity Distribution</h4>
+            <p>How claims are distributed across severity levels. Critical and high severity claims require immediate attention.</p>
+        </div>
+        <div>
+            <h4>Status Distribution</h4>
+            <p>The current workflow state of all claims. Pending review claims should be addressed promptly.</p>
+        </div>
+    </div>
+</article>
+{% endblock %}

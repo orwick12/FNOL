@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block title %}Claims - FNOL Processing{% endblock %}
+
+{% block content %}
+<h1>Claims ({{ total }})</h1>
+
+<!-- Filters -->
+<div class="filters">
+    <form hx-get="/dashboard/claims" hx-target="#claims-list" hx-push-url="true" style="display: contents;">
+        <label>
+            Status
+            <select name="status" onchange="this.form.requestSubmit()">
+                <option value="">All Statuses</option>
+                {% for s in statuses %}
+                <option value="{{ s }}" {% if status == s %}selected{% endif %}>
+                    {{ s.replace('_', ' ').title() }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <label>
+            Severity
+            <select name="severity" onchange="this.form.requestSubmit()">
+                <option value="">All Severities</option>
+                {% for sev in severities %}
+                <option value="{{ sev }}" {% if severity == sev %}selected{% endif %}>
+                    {{ sev.title() }}
+                </option>
+                {% endfor %}
+            </select>
+        </label>
+
+        <button type="submit" class="outline">Apply Filters</button>
+        <a href="/dashboard/claims" role="button" class="outline secondary">Clear</a>
+    </form>
+</div>
+
+<!-- Claims List -->
+<div id="claims-list">
+    {% include "components/claims_table.html" %}
+</div>
+{% endblock %}

@@ -1,9 +1,41 @@
 """Pydantic models for API request and response schemas."""
 
 from datetime import date, datetime
+from enum import Enum
 from typing import Optional
 
 from pydantic import BaseModel, Field
+
+
+# --- Enums ---
+
+
+class RecommendedAction(str, Enum):
+    """Recommended action for an FNOL claim."""
+
+    ROUTE_TO_ADJUSTER = "route_to_adjuster"
+    REQUEST_INFO = "request_info"
+    AUTO_ACKNOWLEDGE = "auto_acknowledge"
+    ESCALATE = "escalate"
+
+
+class SeverityBucket(str, Enum):
+    """Severity classification for an FNOL claim."""
+
+    LOW = "low"
+    MEDIUM = "medium"
+    HIGH = "high"
+    CRITICAL = "critical"
+
+
+class ReviewStatus(str, Enum):
+    """Review status for an FNOL claim in the workflow."""
+
+    PENDING_REVIEW = "pending_review"
+    IN_REVIEW = "in_review"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    ESCALATED = "escalated"
 
 
 # --- Request Schemas ---
@@ -68,6 +100,27 @@ class AnalysisResult(BaseModel):
     )
     usage: Optional[UsageInfo] = Field(
         None, description="Token usage and cost information"
+    )
+
+    # New fields for enhanced analysis
+    recommended_action: RecommendedAction = Field(
+        default=RecommendedAction.ROUTE_TO_ADJUSTER,
+        description="Recommended action for processing this claim",
+    )
+    severity_bucket: SeverityBucket = Field(
+        default=SeverityBucket.LOW, description="Severity classification"
+    )
+    missing_info: list[str] = Field(
+        default_factory=list, description="Fields that couldn't be extracted"
+    )
+    rationale: str = Field(
+        default="", description="Short explanation for the recommended action"
+    )
+    policy_questions: list[str] = Field(
+        default_factory=list, description="Questions about coverage or policy"
+    )
+    compliance_flags: list[str] = Field(
+        default_factory=list, description="Regulatory or compliance concerns"
     )
 
 

@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - FNOL Processing{% endblock %}
+
+{% block content %}
+<h1>Dashboard</h1>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <article class="stat-card">
+        <h3>{{ stats.total }}</h3>
+        <p>Total Claims</p>
+    </article>
+    <article class="stat-card">
+        <h3>{{ stats.pending }}</h3>
+        <p>Pending Review</p>
+    </article>
+    <article class="stat-card">
+        <h3>{{ stats.in_review }}</h3>
+        <p>In Review</p>
+    </article>
+    <article class="stat-card">
+        <h3>{{ stats.approved }}</h3>
+        <p>Approved</p>
+    </article>
+    <article class="stat-card">
+        <h3>{{ stats.escalated }}</h3>
+        <p>Escalated</p>
+    </article>
+</div>
+
+<!-- Alerts Section -->
+{% if alerts %}
+<section class="detail-section">
+    <h3>Alerts - High Priority Claims</h3>
+    {% for claim in alerts %}
+    <div class="alert alert-{{ 'danger' if claim.severity_bucket == 'critical' else 'warning' }}">
+        <strong>Claim #{{ claim.id }}</strong> -
+        <span class="badge severity-{{ claim.severity_bucket }}">{{ claim.severity_bucket }}</span>
+        {% if claim.policy_number %}
+        | Policy: {{ claim.policy_number }}
+        {% endif %}
+        | {{ claim.submitted_at.strftime('%Y-%m-%d %H:%M') if claim.submitted_at else 'N/A' }}
+        <br>
+        <small>{{ claim.rationale or claim.reasoning }}</small>
+        <br>
+        <a href="/dashboard/claims/{{ claim.id }}">View Details</a>
+    </div>
+    {% endfor %}
+</section>
+{% endif %}
+
+<!-- Recent Claims -->
+<section class="detail-section">
+    <h3>Recent Claims</h3>
+    <div class="claims-list">
+        {% for claim in recent_claims %}
+        <a href="/dashboard/claims/{{ claim.id }}" style="text-decoration: none; color: inherit;">
+            <article class="claim-card">
+                <div class="claim-header">
+                    <span class="claim-id">Claim #{{ claim.id }}</span>
+                    <div class="claim-badges">
+                        <span class="badge badge-{{ claim.review_status.replace('_', '-') }}">
+                            {{ claim.review_status.replace('_', ' ').title() }}
+                        </span>
+                        {% if claim.severity_bucket %}
+                        <span class="badge severity-{{ claim.severity_bucket }}">
+                            {{ claim.severity_bucket }}
+                        </span>
+                        {% endif %}
+                        {% if claim.recommended_action %}
+                        <span class="badge action-{{ claim.recommended_action }}">
+                            {{ claim.recommended_action.replace('_', ' ').title() }}
+                        </span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="claim-meta">
+                    {% if claim.policy_number %}
+                    <span>Policy: {{ claim.policy_number }}</span>
+                    {% endif %}
+                    <span>Submitted: {{ claim.submitted_at.strftime('%Y-%m-%d %H:%M') if claim.submitted_at else 'N/A' }}</span>
+                    <span>Confidence: {{ (claim.confidence * 100)|round(0)|int }}%</span>
+                </div>
+                {% if claim.extracted_data %}
+                <div class="claim-meta" style="margin-top: 0.5rem;">
+                    {% if claim.extracted_data.incident_type %}
+                    <span>Type: {{ claim.extracted_data.incident_type }}</span>
+                    {% endif %}
+                    {% if claim.extracted_data.estimated_amount %}
+                    <span>Amount: ${{ claim.extracted_data.estimated_amount|round(2) }}</span>
+                    {% endif %}
+                </div>
+                {% endif %}
+            </article>
+        </a>
+        {% else %}
+        <p>No claims yet.</p>
+        {% endfor %}
+    </div>
+    {% if recent_claims %}
+    <p style="margin-top: 1rem;">
+        <a href="/dashboard/claims">View All Claims</a>
+    </p>
+    {% endif %}
+</section>
+{% endblock %}

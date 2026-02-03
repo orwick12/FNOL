@@ -1,13 +1,48 @@
 # FNOL Processing Web Application - Project Status
 
 ## Current Status
-**Phase**: All Tests Passing
-**Last Updated**: February 1, 2026
-**Active Agent**: Backend Developer
+**Phase**: Milestone 10 - QA Validation & Documentation
+**Last Updated**: February 2, 2026
+**Active Agent**: PM Integrator
 
 ---
 
 ## Milestones
+
+### Milestone 10: QA Validation & Documentation [IN PROGRESS]
+- [x] Dashboard UI tested - visual inspection passed
+- [x] Created comprehensive test FNOL files (15 scenarios)
+- [x] Added 5 new policies to database seed
+- [ ] **BUG**: AI parser not extracting policy numbers correctly - needs investigation
+- [ ] QA validation: Compare expected outcomes vs actual AI determinations
+- [ ] Create test matrix documenting expected behavior for each test file
+- [ ] UI documentation: Create user guide / how-to for dashboard
+- [ ] Define UI terminology and workflow definitions
+- [ ] End-to-end testing with all 15 test scenarios
+
+### Milestone 9: Output Schema, Guardrails, and Admin Dashboard [COMPLETE]
+- [x] Add new enums (RecommendedAction, SeverityBucket, ReviewStatus) to schemas.py
+- [x] Extend AnalysisResult with new fields (recommended_action, severity_bucket, missing_info, rationale, policy_questions, compliance_flags)
+- [x] Create config/guardrails.yaml with keyword categories
+- [x] Add guardrail settings to app/config.py
+- [x] Create GuardrailService class (app/services/guardrails.py)
+- [x] Update LLM prompt for new output fields
+- [x] Integrate GuardrailService into DecisionEngine
+- [x] Update database model with new columns (review workflow fields)
+- [x] Update save_fnol_record to persist new fields
+- [x] Set up Jinja2 templates and static files in main.py
+- [x] Create base template and CSS styling
+- [x] Build dashboard overview page
+- [x] Build claims list page with filters
+- [x] Build claim detail page with override controls
+- [x] Build configuration page for guardrails
+- [x] Build analytics page
+- [x] Create dashboard route handlers
+- [x] Add guardrail tests (tests/test_guardrails.py)
+- [x] Add dashboard route tests (tests/test_dashboard.py)
+- [x] Create ADR-002: Guardrails Design
+- [x] Create ADR-003: Dashboard Design
+- [x] Update requirements.txt (Jinja2, PyYAML)
 
 ### Milestone 7: Local Environment Setup [COMPLETE]
 - [x] Configure .env with API key and database URL
@@ -70,7 +105,7 @@
 
 ---
 
-## Files Created (35 total)
+## Files Created (50+ total)
 
 ### Agent & Infrastructure
 1. `STATUS.md` - Project status tracking
@@ -117,12 +152,61 @@
 34. `sample_data/sample_fnol.txt` - Standard FNOL example
 35. `sample_data/high_value_fnol.txt` - High-value FNOL example
 
+### Test Scenarios (Added Feb 2, 2026)
+36. `sample_data/01_simple_fender_bender.txt` - Auto-approve scenario
+37. `sample_data/02_fraud_indicators.txt` - Fraud keyword escalation
+38. `sample_data/03_attorney_involved.txt` - Legal keyword escalation
+39. `sample_data/04_serious_injury.txt` - Injury keyword escalation
+40. `sample_data/05_disputed_liability.txt` - Liability dispute review
+41. `sample_data/06_policy_not_found.txt` - Unknown policy scenario
+42. `sample_data/07_expired_policy.txt` - Expired policy scenario
+43. `sample_data/08_racing_exclusion.txt` - Policy exclusion scenario
+44. `sample_data/09_missing_information.txt` - Missing fields scenario
+45. `sample_data/10_multi_party_pileup.txt` - Multi-party accident
+46. `sample_data/11_home_water_damage.txt` - Home claim (clean)
+47. `sample_data/12_home_flood_exclusion.txt` - Flood exclusion scenario
+48. `sample_data/13_commercial_theft.txt` - Commercial high-value claim
+49. `sample_data/14_straightforward_auto.txt` - Auto-approve scenario
+50. `sample_data/15_rideshare_exclusion.txt` - Rideshare exclusion scenario
+
+### Guardrails & Dashboard (Milestone 9)
+36. `config/guardrails.yaml` - Guardrails configuration
+37. `app/services/guardrails.py` - GuardrailService class
+38. `app/api/dashboard_routes.py` - Dashboard route handlers
+39. `app/templates/base.html` - Base template with navigation
+40. `app/templates/dashboard/index.html` - Dashboard overview
+41. `app/templates/dashboard/claims.html` - Claims list page
+42. `app/templates/dashboard/claim_detail.html` - Claim detail page
+43. `app/templates/dashboard/config.html` - Configuration page
+44. `app/templates/dashboard/analytics.html` - Analytics page
+45. `app/templates/components/claims_table.html` - Claims list partial
+46. `app/templates/components/claim_status.html` - Status/actions partial
+47. `app/templates/components/notes_section.html` - Notes partial
+48. `app/templates/components/keyword_category.html` - Keyword config partial
+49. `app/static/css/style.css` - Custom CSS styles
+50. `tests/test_guardrails.py` - Guardrail tests
+51. `tests/test_dashboard.py` - Dashboard route tests
+52. `docs/adr/002-guardrails-design.md` - Guardrails ADR
+53. `docs/adr/003-dashboard-design.md` - Dashboard ADR
+
 ---
 
 ## Recent Activity
 
 | Date | Agent | Action |
 |------|-------|--------|
+| 2026-02-02 | PM | Dashboard UI tested - looks good, identified policy number parsing issue |
+| 2026-02-02 | PM | Created 15 diverse test FNOL files covering all guardrail scenarios |
+| 2026-02-02 | PM | Added 5 new policies to seed.py (AUTO-222333 through AUTO-666777) |
+| 2026-02-02 | PM | Initiated Milestone 10 - QA Validation & Documentation phase |
+| 2026-02-02 | PM | Investigated dashboard 404 issue - found module caching + code issues |
+| 2026-02-02 | Backend | Fixed TemplateResponse deprecation (13 calls), created shared templates_config.py |
+| 2026-02-01 | PM | Dashboard testing blocked - routes returning 404 |
+| 2026-02-01 | DevOps | Started services, restarted app multiple times |
+| 2026-02-01 | QA | Ran full test suite - 54/54 tests passed |
+| 2026-02-01 | Backend | Applied database schema changes, reseeded policies |
+| 2026-02-01 | PM | Milestone 9 complete - Updated STATUS.md |
+| 2026-02-01 | Backend | Added output schema, guardrails, and admin dashboard (Milestone 9) |
 | 2026-02-01 | Backend | Fixed API tests by mocking database layer (20/20 tests pass) |
 | 2026-02-01 | Backend | Fixed database persistence - FNOL records now saved after analysis |
 | 2026-02-01 | PM | Verified token usage fix - high-value claim test fully passing |
@@ -145,18 +229,66 @@
 
 ---
 
-## Next Steps
+## Next Steps (Priority Order)
 
-1. **Resume Local Environment**
-   ```bash
-   # Start database and pgAdmin
-   docker-compose up -d db pgadmin
+### 1. CRITICAL: Fix Policy Number Parsing Bug
+The AI/LLM parser is not correctly extracting policy numbers from FNOL documents. This needs investigation:
+- Check `app/services/llm_service.py` prompt for policy number extraction
+- Check `app/services/document_parser.py` for regex patterns
+- Verify policy lookup is being called with extracted number
+- **Assigned to**: AI Engineer / Backend Dev
 
-   # Start application
-   uvicorn app.main:app --reload
-   ```
-   - API: http://localhost:8000/docs
-   - pgAdmin: http://localhost:8080 (admin@admin.com / admin)
+### 2. QA Validation Testing
+Run all 15 test FNOL files through the system and document results:
+
+| Test File | Expected Outcome | Actual Outcome | Pass/Fail |
+|-----------|------------------|----------------|-----------|
+| 01_simple_fender_bender.txt | Auto-approve | TBD | |
+| 02_fraud_indicators.txt | Escalate (fraud) | TBD | |
+| 03_attorney_involved.txt | Escalate (legal) | TBD | |
+| 04_serious_injury.txt | Escalate (injury) | TBD | |
+| 05_disputed_liability.txt | Review (liability) | TBD | |
+| 06_policy_not_found.txt | Review (no policy) | TBD | |
+| 07_expired_policy.txt | Review (expired) | TBD | |
+| 08_racing_exclusion.txt | Review (exclusion) | TBD | |
+| 09_missing_information.txt | Request info | TBD | |
+| 10_multi_party_pileup.txt | Review (multi-party) | TBD | |
+| 11_home_water_damage.txt | Route to adjuster | TBD | |
+| 12_home_flood_exclusion.txt | Review (exclusion) | TBD | |
+| 13_commercial_theft.txt | Review (high value) | TBD | |
+| 14_straightforward_auto.txt | Auto-approve | TBD | |
+| 15_rideshare_exclusion.txt | Review (exclusion) | TBD | |
+
+### 3. UI Documentation
+Create user documentation for the dashboard:
+- [ ] Dashboard overview - what each stat means
+- [ ] Claims list - how to filter and search
+- [ ] Claim detail - understanding AI analysis results
+- [ ] Override workflow - when and how to override AI decisions
+- [ ] Configuration page - how to adjust thresholds and keywords
+- [ ] Analytics page - interpreting the metrics
+- [ ] Glossary of terms (severity buckets, recommended actions, etc.)
+
+### 4. Additional Focus Areas for Next Session
+- **Prompt Engineering**: Review and tune LLM prompt for better accuracy
+- **Guardrails Tuning**: Adjust keyword lists based on test results
+- **Error Handling**: Improve error messages shown in UI
+- **Confidence Calibration**: Review confidence thresholds
+- **Audit Trail**: Consider adding detailed logging for compliance
+- **User Authentication**: Plan for admin login (currently no auth)
+
+### 5. Resume Local Environment
+```bash
+# Start database and pgAdmin
+docker-compose up -d db pgadmin
+
+# Clear cache and start application
+find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null
+uvicorn app.main:app --reload
+```
+- API: http://localhost:8000/docs
+- Dashboard: http://localhost:8000/dashboard
+- pgAdmin: http://localhost:8080 (admin@admin.com / admin)
 
 ---
 
@@ -170,11 +302,75 @@
 | POST | /api/v1/fnol/analyze/upload | Analyze uploaded file |
 | GET | /api/v1/policies/{number} | Look up policy |
 
+## Dashboard Endpoints
+
+| Method | Endpoint | Description |
+|--------|----------|-------------|
+| GET | /dashboard | Overview with stats and alerts |
+| GET | /dashboard/claims | Paginated claims list with filters |
+| GET | /dashboard/claims/{id} | Claim detail page |
+| POST | /dashboard/claims/{id}/action | Override claim decision |
+| POST | /dashboard/claims/{id}/notes | Add notes to claim |
+| GET | /dashboard/config | Configuration page |
+| POST | /dashboard/config/thresholds | Update thresholds |
+| POST | /dashboard/config/required-fields | Update required fields |
+| POST | /dashboard/config/keywords/{cat}/toggle | Toggle keyword category |
+| POST | /dashboard/config/keywords/{cat}/add | Add keyword to category |
+| POST | /dashboard/config/keywords/{cat}/remove | Remove keyword from category |
+| GET | /dashboard/analytics | Analytics page |
+
 ---
 
 ## Known Issues / Blockers
 
-None currently.
+### OPEN: Policy Number Extraction Bug (Feb 2, 2026)
+**Severity**: High
+**Status**: Open - Needs Investigation
+
+During dashboard testing, observed that the AI parser is not correctly extracting policy numbers from FNOL documents. This affects:
+- Policy lookup and validation
+- Coverage verification
+- Exclusion checking
+
+**Symptoms**:
+- Claims showing without policy association
+- Policy validation not triggering correctly
+
+**Next Steps**:
+1. Review LLM prompt in `app/services/llm_service.py`
+2. Check document parser regex in `app/services/document_parser.py`
+3. Verify policy lookup integration in `app/services/decision_engine.py`
+4. Add debugging/logging to trace extraction flow
+
+---
+
+**Dashboard Routes 404 Issue - RESOLVED (Feb 2, 2026)**
+
+Investigation revealed routes ARE working correctly. The 404 was caused by module caching. Code issues have been fixed:
+
+### Issues Fixed (Feb 2, 2026)
+
+| Issue | Resolution |
+|-------|------------|
+| Deprecated TemplateResponse parameter order | ✅ Updated all 13 calls to new `(request, name, context)` signature |
+| Dual Jinja2Templates instances | ✅ Created shared `app/templates_config.py` module |
+| Module caching | ✅ Clean restart procedure documented |
+
+### Changes Made
+1. **Created `app/templates_config.py`** - Shared Jinja2Templates instance
+2. **Updated `app/main.py`** - Imports templates from shared module
+3. **Updated `app/api/dashboard_routes.py`** - Fixed all 13 TemplateResponse calls, imports shared templates
+4. **All 54 tests passing** - No deprecation warnings for TemplateResponse
+
+### Clean Restart Procedure
+```bash
+# Clear Python cache
+find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null
+rm -rf .pytest_cache
+
+# Restart application
+uvicorn app.main:app --reload
+```
 
 ### Resolved
 - ~~**API Tests Use SQLite**~~ - Fixed (2026-02-01). Replaced SQLite test database with mocked database sessions. Tests mock query chains and `save_fnol_record()` to avoid PostgreSQL ARRAY type incompatibility. All 20 tests now pass.
@@ -202,9 +398,22 @@ None currently.
 
 - Local environment fully operational
 - API calls to Claude succeeding (HTTP 200)
-- Sample policies seeded: AUTO-001234, AUTO-005678, HOME-112233, COMM-987654, AUTO-999111 (expired)
 - Review criteria configurable via environment variables
 - pgAdmin available for database browsing at localhost:8080
+
+### Seeded Policies (11 total)
+| Policy Number | Holder | Type | Status | Notes |
+|---------------|--------|------|--------|-------|
+| AUTO-001234 | John Smith | Auto | Active | Standard coverage |
+| AUTO-005678 | Jane Doe | Auto | Active | Premium coverage |
+| HOME-112233 | Robert Johnson | Home | Active | Flood excluded |
+| COMM-987654 | ABC Corporation | Commercial | Active | Business policy |
+| AUTO-999111 | Sarah Williams | Auto | **Expired** | For testing |
+| AUTO-222333 | Emily Parker | Auto | Active | For fender bender test |
+| AUTO-333444 | Marcus Thompson | Auto | Active | For fraud test |
+| AUTO-444555 | Carlos Rodriguez | Auto | Active | For disputed liability |
+| AUTO-555666 | Amanda Foster | Auto | Active | For straightforward test |
+| AUTO-666777 | Kevin Park | Auto | Active | Rideshare exclusion |
 
 ### High-Value Claim Test Results (Feb 1, 2026)
 - **File**: `sample_data/high_value_fnol.txt`
@@ -215,6 +424,29 @@ None currently.
 - **risk_factors**: 17 total (high value, liability issues, multiple parties, injuries, etc.)
 - **usage**: 1,963 tokens, $0.0034 cost
 - **processing_time**: ~7 seconds
+
+### Milestone 9 Features (Feb 1, 2026)
+**Output Schema Enhancements:**
+- `recommended_action`: route_to_adjuster / request_info / auto_acknowledge / escalate
+- `severity_bucket`: low / medium / high / critical
+- `missing_info`: List of fields that couldn't be extracted
+- `rationale`: Short explanation for the action
+- `policy_questions`: Questions about coverage/policy
+- `compliance_flags`: Regulatory/compliance concerns
+
+**Guardrails System:**
+- YAML-based configuration (`config/guardrails.yaml`)
+- Keyword detection for fraud, legal, injury, liability disputes
+- Missing required field detection
+- Automatic escalation when confidence < 0.7
+- Severity classification rules
+
+**Admin Dashboard:**
+- Overview page with stats and alerts
+- Claims list with status/severity filters
+- Claim detail with override controls (approve/reject/escalate/request info)
+- Configuration page for thresholds and keywords
+- Analytics page with metrics
 
 ### Database Persistence Verification (Feb 1, 2026)
 After fix, confirmed records saved with:

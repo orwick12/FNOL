@@ -68,5 +68,48 @@ class FNOLRecord(Base):
     extracted_data: Mapped[Optional[dict]] = mapped_column(JSON, nullable=True)
     raw_content_hash: Mapped[str] = mapped_column(String(64), nullable=False)  # SHA-256 hash
 
+    # New analysis fields
+    recommended_action: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+    severity_bucket: Mapped[Optional[str]] = mapped_column(String(20), nullable=True)
+    missing_info: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    rationale: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    policy_questions: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+    compliance_flags: Mapped[Optional[list]] = mapped_column(JSON, nullable=True)
+
+    # Review workflow fields
+    review_status: Mapped[str] = mapped_column(
+        String(20), nullable=False, default="pending_review"
+    )
+    assigned_to: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    reviewer_notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    reviewed_at: Mapped[Optional[datetime]] = mapped_column(DateTime, nullable=True)
+    reviewed_by: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
+    human_override_action: Mapped[Optional[str]] = mapped_column(String(50), nullable=True)
+
     def __repr__(self) -> str:
-        return f"<FNOLRecord {self.id} - review={self.needs_review}>"
+        return f"<FNOLRecord {self.id} - review={self.needs_review} status={self.review_status}>"
+
+    def to_dict(self) -> dict:
+        """Convert record to dictionary for API responses."""
+        return {
+            "id": self.id,
+            "policy_number": self.policy_number,
+            "submitted_at": self.submitted_at.isoformat() if self.submitted_at else None,
+            "needs_review": self.needs_review,
+            "confidence": float(self.confidence) if self.confidence else None,
+            "reasoning": self.reasoning,
+            "risk_factors": self.risk_factors or [],
+            "extracted_data": self.extracted_data or {},
+            "recommended_action": self.recommended_action,
+            "severity_bucket": self.severity_bucket,
+            "missing_info": self.missing_info or [],
+            "rationale": self.rationale,
+            "policy_questions": self.policy_questions or [],
+            "compliance_flags": self.compliance_flags or [],
+            "review_status": self.review_status,
+            "assigned_to": self.assigned_to,
+            "reviewer_notes": self.reviewer_notes,
+            "reviewed_at": self.reviewed_at.isoformat() if self.reviewed_at else None,
+            "reviewed_by": self.reviewed_by,
+            "human_override_action": self.human_override_action,
+        }

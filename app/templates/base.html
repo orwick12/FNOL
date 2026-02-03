@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}FNOL Dashboard{% endblock %}</title>
+
+    <!-- Pico CSS for classless styling -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+
+    <!-- HTMX for interactivity -->
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+
+    <!-- Custom styles -->
+    <link rel="stylesheet" href="/static/css/style.css">
+
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="container-fluid">
+        <ul>
+            <li><strong>FNOL Processing</strong></li>
+        </ul>
+        <ul>
+            <li><a href="/dashboard">Overview</a></li>
+            <li><a href="/dashboard/claims">Claims</a></li>
+            <li><a href="/dashboard/analytics">Analytics</a></li>
+            <li><a href="/dashboard/config">Configuration</a></li>
+            <li><a href="/docs" target="_blank">API Docs</a></li>
+        </ul>
+    </nav>
+
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container">
+        <small>FNOL Processing System v0.1.0</small>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

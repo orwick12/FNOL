@@ -1,0 +1,33 @@
+<div class="keyword-category" id="keyword-category-{{ category }}">
+    <div class="keyword-category-header">
+        <strong>{{ category.replace('_', ' ').title() }}</strong>
+        <form hx-post="/dashboard/config/keywords/{{ category }}/toggle"
+              hx-target="#keyword-category-{{ category }}" hx-swap="outerHTML">
+            <input type="hidden" name="enabled" value="{{ 'false' if config.enabled else 'true' }}">
+            <button type="submit" class="outline {{ 'secondary' if not config.enabled else '' }}" style="padding: 0.25rem 0.5rem;">
+                {{ 'Enabled' if config.enabled else 'Disabled' }}
+            </button>
+        </form>
+    </div>
+
+    <div class="keyword-list">
+        {% for keyword in config.keywords or [] %}
+        <span class="keyword-tag">
+            {{ keyword }}
+            <form hx-post="/dashboard/config/keywords/{{ category }}/remove"
+                  hx-target="#keyword-category-{{ category }}" hx-swap="outerHTML"
+                  style="display: inline;">
+                <input type="hidden" name="keyword" value="{{ keyword }}">
+                <button type="submit" title="Remove keyword">&times;</button>
+            </form>
+        </span>
+        {% endfor %}
+    </div>
+
+    <form hx-post="/dashboard/config/keywords/{{ category }}/add"
+          hx-target="#keyword-category-{{ category }}" hx-swap="outerHTML"
+          style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+        <input type="text" name="keyword" placeholder="Add keyword..." style="margin: 0;">
+        <button type="submit" class="outline" style="width: auto;">Add</button>
+    </form>
+</div>

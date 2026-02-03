@@ -1,0 +1,120 @@
+# Guardrails Configuration for FNOL Processing
+# This file defines keyword categories and rules for automated decision-making
+
+# Thresholds
+thresholds:
+  # Claims below this confidence score will be escalated
+  escalation_confidence: 0.7
+  # Claims above this dollar amount require review
+  high_value_amount: 10000.00
+  # Minimum confidence to auto-approve
+  auto_approve_confidence: 0.85
+
+# Required fields - if any are missing, action will be request_info
+required_fields:
+  - incident_date
+  - incident_type
+  - location
+  - policy_number
+
+# Keyword categories for escalation
+# Claims containing keywords from enabled categories will be escalated
+keyword_categories:
+  fraud:
+    enabled: true
+    keywords:
+      - fraud
+      - fraudulent
+      - suspicious
+      - staged
+      - fake
+      - false claim
+      - insurance scam
+      - arson
+      - intentional damage
+      - conspiracy
+
+  legal:
+    enabled: true
+    keywords:
+      - lawsuit
+      - attorney
+      - lawyer
+      - litigation
+      - legal action
+      - sue
+      - court
+      - subpoena
+      - deposition
+      - settlement demand
+
+  injury:
+    enabled: true
+    keywords:
+      - injury
+      - injured
+      - bodily harm
+      - hospitalization
+      - hospital
+      - emergency room
+      - ambulance
+      - fatality
+      - death
+      - medical treatment
+      - pain and suffering
+      - disability
+      - permanent damage
+
+  liability_dispute:
+    enabled: true
+    keywords:
+      - disputed liability
+      - fault unclear
+      - both at fault
+      - comparative negligence
+      - contributory negligence
+      - no fault
+      - liability denied
+
+  coverage_concern:
+    enabled: true
+    keywords:
+      - coverage denied
+      - not covered
+      - exclusion
+      - policy lapsed
+      - expired policy
+      - coverage gap
+      - limit exceeded
+      - deductible dispute
+
+# Severity bucket rules
+# Used to categorize claims by severity
+severity_rules:
+  critical:
+    # Any of these conditions triggers critical severity
+    conditions:
+      - keyword_category: injury
+        has_keywords: true
+      - keyword_category: legal
+        has_keywords: true
+      - estimated_amount_above: 100000
+      - parties_involved_above: 4
+
+  high:
+    conditions:
+      - keyword_category: fraud
+        has_keywords: true
+      - keyword_category: liability_dispute
+        has_keywords: true
+      - estimated_amount_above: 50000
+      - parties_involved_above: 3
+
+  medium:
+    conditions:
+      - keyword_category: coverage_concern
+        has_keywords: true
+      - estimated_amount_above: 10000
+      - confidence_below: 0.85
+
+  # Default is low if no other conditions match

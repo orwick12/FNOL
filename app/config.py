@@ -1,6 +1,9 @@
 """Application configuration management."""
 
 from functools import lru_cache
+from pathlib import Path
+from typing import Optional
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -30,6 +33,19 @@ class Settings(BaseSettings):
     # Review Thresholds
     high_value_claim_threshold: float = 10000.00
     confidence_threshold: float = 0.85
+
+    # Guardrails Settings
+    guardrails_config_path: str = "config/guardrails.yaml"
+    escalation_confidence_threshold: float = 0.7
+
+    @property
+    def guardrails_config_file(self) -> Path:
+        """Get the absolute path to guardrails config file."""
+        config_path = Path(self.guardrails_config_path)
+        if config_path.is_absolute():
+            return config_path
+        # Relative to project root
+        return Path(__file__).parent.parent / config_path
 
 
 @lru_cache

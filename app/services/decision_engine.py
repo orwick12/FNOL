@@ -3,7 +3,13 @@
 import logging
 from typing import Any, Optional
 
-from app.api.schemas import AnalysisResult, ExtractedData
+from app.api.schemas import (
+    AnalysisResult,
+    ExtractedData,
+    RecommendedAction,
+    SeverityBucket,
+)
+from app.services.guardrails import GuardrailService
 from app.services.llm_service import LLMService
 
 logger = logging.getLogger(__name__)
@@ -17,6 +23,7 @@ class DecisionEngine:
         llm_service: LLMService,
         high_value_threshold: float = 10000.00,
         confidence_threshold: float = 0.85,
+        guardrail_service: Optional[GuardrailService] = None,
     ):
         """
         Initialize the decision engine.
@@ -25,10 +32,12 @@ class DecisionEngine:
             llm_service: LLM service for analysis
             high_value_threshold: Dollar threshold for high-value claims
             confidence_threshold: Minimum confidence to auto-approve
+            guardrail_service: Optional guardrail service for business rules
         """
         self._llm_service = llm_service
         self._high_value_threshold = high_value_threshold
         self._confidence_threshold = confidence_threshold
+        self._guardrail_service = guardrail_service
 
     async def analyze(
         self, fnol_content: str, policy_info: Optional[dict[str, Any]] = None
@@ -50,6 +59,13 @@ class DecisionEngine:
             high_value_threshold=self._high_value_threshold,
         )
 
+        # Apply guardrails if service is available
+        policy_number = policy_info.get("policy_number") if policy_info else None
+        if self._guardrail_service:
+            llm_result = self._guardrail_service.apply_guardrails(
+                llm_result, fnol_content, policy_number
+            )
+
         # Extract data from LLM response
         extracted_raw = llm_result.get("extracted_data", {})
         extracted_data = ExtractedData(
@@ -61,7 +77,7 @@ class DecisionEngine:
             description=extracted_raw.get("description"),
         )
 
-        # Get LLM's decision
+        # Get LLM's decision (possibly modified by guardrails)
         needs_review = llm_result.get("needs_review", True)
         confidence = llm_result.get("confidence", 0.5)
         reasoning = llm_result.get("reasoning", "")
@@ -102,6 +118,21 @@ class DecisionEngine:
             if "multiple_parties" not in risk_factors:
                 risk_factors.append("multiple_parties")
 
+        # Get new fields from guardrails/LLM result
+        recommended_action = llm_result.get("recommended_action", RecommendedAction.ROUTE_TO_ADJUSTER.value)
+        if isinstance(recommended_action, str):
+            try:
+                recommended_action = RecommendedAction(recommended_action)
+            except ValueError:
+                recommended_action = RecommendedAction.ROUTE_TO_ADJUSTER
+
+        severity_bucket = llm_result.get("severity_bucket", SeverityBucket.LOW.value)
+        if isinstance(severity_bucket, str):
+            try:
+                severity_bucket = SeverityBucket(severity_bucket)
+            except ValueError:
+                severity_bucket = SeverityBucket.LOW
+
         return AnalysisResult(
             needs_review=needs_review,
             confidence=confidence,
@@ -109,4 +140,10 @@ class DecisionEngine:
             risk_factors=risk_factors,
             extracted_data=extracted_data,
             usage=llm_result.get("usage"),
+            recommended_action=recommended_action,
+            severity_bucket=severity_bucket,
+            missing_info=llm_result.get("missing_info", []),
+            rationale=llm_result.get("rationale", reasoning),
+            policy_questions=llm_result.get("policy_questions", []),
+            compliance_flags=llm_result.get("compliance_flags", []),
         )

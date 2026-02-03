@@ -1,0 +1,19 @@
+<h3>Notes</h3>
+
+{% if claim.reviewer_notes %}
+<div class="audit-log" style="margin-bottom: 1rem;">
+    {% for line in claim.reviewer_notes.split('\n') %}
+    {% if line.strip() %}
+    <div class="audit-entry">{{ line }}</div>
+    {% endif %}
+    {% endfor %}
+</div>
+{% endif %}
+
+<form hx-post="/dashboard/claims/{{ claim.id }}/notes" hx-target="#notes-section" hx-swap="innerHTML">
+    <label>
+        Add Note
+        <textarea name="notes" placeholder="Enter your notes here..." rows="3"></textarea>
+    </label>
+    <button type="submit" class="outline">Add Note</button>
+</form>

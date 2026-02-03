@@ -22,10 +22,18 @@ from app.database.connection import get_db
 from app.database.models import FNOLRecord, Policy
 from app.services.decision_engine import DecisionEngine
 from app.services.document_parser import DocumentParser
+from app.services.guardrails import GuardrailsConfig, GuardrailService
 from app.services.llm_service import LLMService
 
 logger = logging.getLogger(__name__)
 router = APIRouter()
+
+
+def get_guardrail_service() -> GuardrailService:
+    """Dependency to get guardrail service instance."""
+    settings = get_settings()
+    config = GuardrailsConfig(settings.guardrails_config_file)
+    return GuardrailService(config)
 
 
 def get_decision_engine() -> DecisionEngine:
@@ -36,10 +44,12 @@ def get_decision_engine() -> DecisionEngine:
         model=settings.llm_model,
         max_tokens=settings.llm_max_tokens,
     )
+    guardrail_service = get_guardrail_service()
     return DecisionEngine(
         llm_service=llm_service,
         high_value_threshold=settings.high_value_claim_threshold,
         confidence_threshold=settings.confidence_threshold,
+        guardrail_service=guardrail_service,
     )
 
 
@@ -69,7 +79,12 @@ def save_fnol_record(
     if analysis.extracted_data:
         extracted_data_dict = analysis.extracted_data.model_dump(exclude_none=True)
 
-    # Create the FNOL record
+    # Determine initial review status based on recommended action
+    review_status = "pending_review"
+    if analysis.recommended_action.value == "auto_acknowledge":
+        review_status = "approved"
+
+    # Create the FNOL record with all fields
     record = FNOLRecord(
         policy_number=policy_number,
         needs_review=analysis.needs_review,
@@ -78,13 +93,25 @@ def save_fnol_record(
         risk_factors=analysis.risk_factors if analysis.risk_factors else None,
         extracted_data=extracted_data_dict,
         raw_content_hash=content_hash,
+        # New analysis fields
+        recommended_action=analysis.recommended_action.value,
+        severity_bucket=analysis.severity_bucket.value,
+        missing_info=analysis.missing_info if analysis.missing_info else None,
+        rationale=analysis.rationale,
+        policy_questions=analysis.policy_questions if analysis.policy_questions else None,
+        compliance_flags=analysis.compliance_flags if analysis.compliance_flags else None,
+        # Review workflow
+        review_status=review_status,
     )
 
     db.add(record)
     db.commit()
     db.refresh(record)
 
-    logger.info(f"Saved FNOL record {record.id} (needs_review={record.needs_review})")
+    logger.info(
+        f"Saved FNOL record {record.id} (needs_review={record.needs_review}, "
+        f"action={record.recommended_action}, severity={record.severity_bucket})"
+    )
 
     return record
 

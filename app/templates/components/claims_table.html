@@ -1,0 +1,68 @@
+<div class="claims-list">
+    {% for claim in claims %}
+    <a href="/dashboard/claims/{{ claim.id }}" style="text-decoration: none; color: inherit;">
+        <article class="claim-card">
+            <div class="claim-header">
+                <span class="claim-id">Claim #{{ claim.id }}</span>
+                <div class="claim-badges">
+                    <span class="badge badge-{{ claim.review_status.replace('_', '-') }}">
+                        {{ claim.review_status.replace('_', ' ').title() }}
+                    </span>
+                    {% if claim.severity_bucket %}
+                    <span class="badge severity-{{ claim.severity_bucket }}">
+                        {{ claim.severity_bucket }}
+                    </span>
+                    {% endif %}
+                    {% if claim.recommended_action %}
+                    <span class="badge action-{{ claim.recommended_action }}">
+                        {{ claim.recommended_action.replace('_', ' ').title() }}
+                    </span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="claim-meta">
+                {% if claim.policy_number %}
+                <span>Policy: {{ claim.policy_number }}</span>
+                {% endif %}
+                <span>Submitted: {{ claim.submitted_at.strftime('%Y-%m-%d %H:%M') if claim.submitted_at else 'N/A' }}</span>
+                <span>Confidence: {{ (claim.confidence * 100)|round(0)|int }}%</span>
+                {% if claim.assigned_to %}
+                <span>Assigned: {{ claim.assigned_to }}</span>
+                {% endif %}
+            </div>
+            {% if claim.extracted_data %}
+            <div class="claim-meta" style="margin-top: 0.5rem;">
+                {% if claim.extracted_data.incident_type %}
+                <span>Type: {{ claim.extracted_data.incident_type }}</span>
+                {% endif %}
+                {% if claim.extracted_data.estimated_amount %}
+                <span>Amount: ${{ claim.extracted_data.estimated_amount|round(2) }}</span>
+                {% endif %}
+                {% if claim.extracted_data.location %}
+                <span>Location: {{ claim.extracted_data.location }}</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </article>
+    </a>
+    {% else %}
+    <p>No claims found matching your criteria.</p>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if total_pages > 1 %}
+<div class="pagination">
+    {% if page > 1 %}
+    <a href="/dashboard/claims?page={{ page - 1 }}{% if status %}&status={{ status }}{% endif %}{% if severity %}&severity={{ severity }}{% endif %}"
+       role="button" class="outline">Previous</a>
+    {% endif %}
+
+    <span style="padding: 0.5rem 1rem;">Page {{ page }} of {{ total_pages }}</span>
+
+    {% if page < total_pages %}
+    <a href="/dashboard/claims?page={{ page + 1 }}{% if status %}&status={{ status }}{% endif %}{% if severity %}&severity={{ severity }}{% endif %}"
+       role="button" class="outline">Next</a>
+    {% endif %}
+</div>
+{% endif %}

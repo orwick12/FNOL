@@ -90,6 +90,83 @@ SAMPLE_POLICIES = [
         "expiration_date": date.today() - timedelta(days=35),  # Expired policy
         "exclusions": ["racing"],
     },
+    # Additional test policies
+    {
+        "policy_number": "AUTO-222333",
+        "holder_name": "Emily Parker",
+        "coverage_type": "auto",
+        "coverage_limits": {
+            "bodily_injury": 100000,
+            "property_damage": 50000,
+            "collision": 30000,
+            "comprehensive": 30000,
+        },
+        "deductible": 500.00,
+        "effective_date": date.today() - timedelta(days=120),
+        "expiration_date": date.today() + timedelta(days=245),
+        "exclusions": ["racing"],
+    },
+    {
+        "policy_number": "AUTO-333444",
+        "holder_name": "Marcus Thompson",
+        "coverage_type": "auto",
+        "coverage_limits": {
+            "bodily_injury": 50000,
+            "property_damage": 25000,
+            "collision": 20000,
+            "comprehensive": 20000,
+        },
+        "deductible": 1000.00,
+        "effective_date": date.today() - timedelta(days=60),
+        "expiration_date": date.today() + timedelta(days=305),
+        "exclusions": ["racing", "commercial_use"],
+    },
+    {
+        "policy_number": "AUTO-444555",
+        "holder_name": "Carlos Rodriguez",
+        "coverage_type": "auto",
+        "coverage_limits": {
+            "bodily_injury": 150000,
+            "property_damage": 75000,
+            "collision": 40000,
+            "comprehensive": 40000,
+            "uninsured_motorist": 100000,
+        },
+        "deductible": 750.00,
+        "effective_date": date.today() - timedelta(days=200),
+        "expiration_date": date.today() + timedelta(days=165),
+        "exclusions": ["racing"],
+    },
+    {
+        "policy_number": "AUTO-555666",
+        "holder_name": "Amanda Foster",
+        "coverage_type": "auto",
+        "coverage_limits": {
+            "bodily_injury": 100000,
+            "property_damage": 50000,
+            "collision": 35000,
+            "comprehensive": 35000,
+        },
+        "deductible": 500.00,
+        "effective_date": date.today() - timedelta(days=90),
+        "expiration_date": date.today() + timedelta(days=275),
+        "exclusions": ["racing"],
+    },
+    {
+        "policy_number": "AUTO-666777",
+        "holder_name": "Kevin Park",
+        "coverage_type": "auto",
+        "coverage_limits": {
+            "bodily_injury": 75000,
+            "property_damage": 50000,
+            "collision": 25000,
+            "comprehensive": 25000,
+        },
+        "deductible": 500.00,
+        "effective_date": date.today() - timedelta(days=150),
+        "expiration_date": date.today() + timedelta(days=215),
+        "exclusions": ["racing", "rideshare_commercial"],  # Rideshare exclusion
+    },
 ]
 
 

@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Configuration - FNOL Processing{% endblock %}
+
+{% block content %}
+<h1>Configuration</h1>
+
+<!-- Thresholds -->
+<section class="config-section" id="thresholds-section">
+    <h3>Thresholds</h3>
+    <form hx-post="/dashboard/config/thresholds" hx-target="#thresholds-section" hx-swap="innerHTML">
+        <div class="grid">
+            <label>
+                Escalation Confidence Threshold
+                <input type="number" name="escalation_confidence" step="0.01" min="0" max="1"
+                       value="{{ thresholds.escalation_confidence or 0.7 }}">
+                <small>Claims below this confidence will be escalated</small>
+            </label>
+
+            <label>
+                High Value Claim Threshold ($)
+                <input type="number" name="high_value_amount" step="100" min="0"
+                       value="{{ thresholds.high_value_amount or 10000 }}">
+                <small>Claims above this amount require review</small>
+            </label>
+
+            <label>
+                Auto-Approve Confidence Threshold
+                <input type="number" name="auto_approve_confidence" step="0.01" min="0" max="1"
+                       value="{{ thresholds.auto_approve_confidence or 0.85 }}">
+                <small>Claims above this confidence may be auto-approved</small>
+            </label>
+        </div>
+
+        <button type="submit">Save Thresholds</button>
+    </form>
+</section>
+
+<!-- Required Fields -->
+<section class="config-section" id="required-fields-section">
+    <h3>Required Fields</h3>
+    <p>FNOL claims missing these fields will trigger a "Request Info" action.</p>
+
+    <form hx-post="/dashboard/config/required-fields" hx-target="#required-fields-section" hx-swap="innerHTML">
+        <label>
+            Required Fields (comma-separated)
+            <input type="text" name="fields" value="{{ required_fields|join(', ') }}"
+                   placeholder="incident_date, incident_type, location, policy_number">
+        </label>
+        <button type="submit">Save Required Fields</button>
+    </form>
+
+    <div class="tag-list" style="margin-top: 1rem;">
+        {% for field in required_fields %}
+        <span class="tag">{{ field }}</span>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Keyword Categories -->
+<section class="config-section">
+    <h3>Keyword Categories</h3>
+    <p>Claims containing keywords from enabled categories may be escalated.</p>
+
+    {% for category, config in keyword_categories.items() %}
+    <div class="keyword-category" id="keyword-category-{{ category }}">
+        <div class="keyword-category-header">
+            <strong>{{ category.replace('_', ' ').title() }}</strong>
+            <form hx-post="/dashboard/config/keywords/{{ category }}/toggle"
+                  hx-target="#keyword-category-{{ category }}" hx-swap="outerHTML">
+                <input type="hidden" name="enabled" value="{{ 'false' if config.enabled else 'true' }}">
+                <button type="submit" class="outline {{ 'secondary' if not config.enabled else '' }}" style="padding: 0.25rem 0.5rem;">
+                    {{ 'Enabled' if config.enabled else 'Disabled' }}
+                </button>
+            </form>
+        </div>
+
+        <div class="keyword-list">
+            {% for keyword in config.keywords or [] %}
+            <span class="keyword-tag">
+                {{ keyword }}
+                <form hx-post="/dashboard/config/keywords/{{ category }}/remove"
+                      hx-target="#keyword-category-{{ category }}" hx-swap="outerHTML"
+                      style="display: inline;">
+                    <input type="hidden" name="keyword" value="{{ keyword }}">
+                    <button type="submit" title="Remove keyword">&times;</button>
+                </form>
+            </span>
+            {% endfor %}
+        </div>
+
+        <form hx-post="/dashboard/config/keywords/{{ category }}/add"
+              hx-target="#keyword-category-{{ category }}" hx-swap="outerHTML"
+              style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+            <input type="text" name="keyword" placeholder="Add keyword..." style="margin: 0;">
+            <button type="submit" class="outline" style="width: auto;">Add</button>
+        </form>
+    </div>
+    {% endfor %}
+</section>
+{% endblock %}

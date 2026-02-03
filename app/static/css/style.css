@@ -1,0 +1,446 @@
+/* FNOL Dashboard Custom Styles */
+
+/* Status badges */
+.badge {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.badge-pending {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-in-review {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-approved {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.badge-rejected {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.badge-escalated {
+    background-color: #fce7f3;
+    color: #9d174d;
+}
+
+/* Severity badges */
+.severity-low {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.severity-medium {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.severity-high {
+    background-color: #fed7aa;
+    color: #c2410c;
+}
+
+.severity-critical {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Action badges */
+.action-route_to_adjuster {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.action-request_info {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.action-auto_acknowledge {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+.action-escalate {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+/* Stats cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+    margin-bottom: 2rem;
+}
+
+.stat-card {
+    background: var(--card-background-color);
+    border: 1px solid var(--card-border-color);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    text-align: center;
+}
+
+.stat-card h3 {
+    margin: 0;
+    font-size: 2rem;
+    color: var(--primary);
+}
+
+.stat-card p {
+    margin: 0.5rem 0 0 0;
+    color: var(--muted-color);
+    font-size: 0.875rem;
+}
+
+/* Claims list */
+.claims-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.claim-card {
+    background: var(--card-background-color);
+    border: 1px solid var(--card-border-color);
+    border-radius: var(--border-radius);
+    padding: 1rem;
+}
+
+.claim-card:hover {
+    border-color: var(--primary);
+    cursor: pointer;
+}
+
+.claim-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.claim-id {
+    font-weight: 600;
+}
+
+.claim-meta {
+    display: flex;
+    gap: 1rem;
+    color: var(--muted-color);
+    font-size: 0.875rem;
+}
+
+.claim-badges {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+/* Detail page */
+.detail-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 2rem;
+}
+
+@media (max-width: 768px) {
+    .detail-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+.detail-section {
+    margin-bottom: 2rem;
+}
+
+.detail-section h3 {
+    border-bottom: 1px solid var(--card-border-color);
+    padding-bottom: 0.5rem;
+    margin-bottom: 1rem;
+}
+
+.detail-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--card-border-color);
+}
+
+.detail-label {
+    color: var(--muted-color);
+}
+
+.detail-value {
+    font-weight: 500;
+}
+
+/* Action buttons */
+.action-buttons {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+}
+
+.action-buttons button {
+    flex: 1;
+    min-width: 100px;
+}
+
+/* Risk factors and flags */
+.tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tag {
+    display: inline-block;
+    padding: 0.25rem 0.5rem;
+    background: var(--secondary-background);
+    border-radius: 0.25rem;
+    font-size: 0.75rem;
+}
+
+.tag-risk {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
+.tag-compliance {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.tag-question {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+/* Filters */
+.filters {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+    padding: 1rem;
+    background: var(--card-background-color);
+    border-radius: var(--border-radius);
+}
+
+.filters select,
+.filters input {
+    margin: 0;
+}
+
+/* Pagination */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 2rem;
+}
+
+.pagination button {
+    width: auto;
+    padding: 0.5rem 1rem;
+}
+
+/* Confidence meter */
+.confidence-meter {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.confidence-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--secondary-background);
+    border-radius: 4px;
+    overflow: hidden;
+}
+
+.confidence-fill {
+    height: 100%;
+    border-radius: 4px;
+    transition: width 0.3s ease;
+}
+
+.confidence-high {
+    background-color: #10b981;
+}
+
+.confidence-medium {
+    background-color: #f59e0b;
+}
+
+.confidence-low {
+    background-color: #ef4444;
+}
+
+/* Notes section */
+.notes-section {
+    margin-top: 1rem;
+}
+
+.notes-section textarea {
+    min-height: 100px;
+}
+
+/* Alert box */
+.alert {
+    padding: 1rem;
+    border-radius: var(--border-radius);
+    margin-bottom: 1rem;
+}
+
+.alert-warning {
+    background-color: #fef3c7;
+    border: 1px solid #f59e0b;
+    color: #92400e;
+}
+
+.alert-danger {
+    background-color: #fee2e2;
+    border: 1px solid #ef4444;
+    color: #991b1b;
+}
+
+.alert-success {
+    background-color: #d1fae5;
+    border: 1px solid #10b981;
+    color: #065f46;
+}
+
+.alert-info {
+    background-color: #dbeafe;
+    border: 1px solid #3b82f6;
+    color: #1e40af;
+}
+
+/* Config page */
+.config-section {
+    margin-bottom: 2rem;
+    padding: 1.5rem;
+    background: var(--card-background-color);
+    border: 1px solid var(--card-border-color);
+    border-radius: var(--border-radius);
+}
+
+.keyword-category {
+    margin-bottom: 1rem;
+    padding: 1rem;
+    background: var(--secondary-background);
+    border-radius: var(--border-radius);
+}
+
+.keyword-category-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.keyword-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.keyword-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.5rem;
+    background: var(--card-background-color);
+    border-radius: 0.25rem;
+    font-size: 0.875rem;
+}
+
+.keyword-tag button {
+    padding: 0;
+    width: auto;
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--muted-color);
+}
+
+.keyword-tag button:hover {
+    color: var(--del-color);
+}
+
+/* Analytics charts placeholder */
+.chart-container {
+    background: var(--card-background-color);
+    border: 1px solid var(--card-border-color);
+    border-radius: var(--border-radius);
+    padding: 1.5rem;
+    margin-bottom: 1.5rem;
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* HTMX loading indicator */
+.htmx-indicator {
+    display: none;
+}
+
+.htmx-request .htmx-indicator {
+    display: inline-block;
+}
+
+.htmx-request.htmx-indicator {
+    display: inline-block;
+}
+
+/* Loading spinner */
+.spinner {
+    display: inline-block;
+    width: 1rem;
+    height: 1rem;
+    border: 2px solid var(--secondary-background);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+/* Audit log */
+.audit-log {
+    max-height: 300px;
+    overflow-y: auto;
+}
+
+.audit-entry {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--card-border-color);
+    font-size: 0.875rem;
+}
+
+.audit-time {
+    color: var(--muted-color);
+}
+
+.audit-action {
+    font-weight: 500;
+}
