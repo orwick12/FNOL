@@ -129,9 +129,28 @@ class TestFNOLAnalyzeEndpoint:
     @patch("app.api.routes.save_fnol_record")
     @patch("app.api.routes.get_decision_engine")
     def test_analyze_fnol_without_policy(
-        self, mock_get_engine, mock_save_record, client, mock_db_session, sample_fnol_text
+        self, mock_get_engine, mock_save_record, client, mock_db_session
     ):
-        """Test FNOL analysis without policy number."""
+        """Test FNOL analysis without policy number in request or document."""
+        # Use content without a policy number so extraction returns None
+        fnol_without_policy = """
+        FIRST NOTICE OF LOSS
+
+        Date of Loss: January 15, 2026
+
+        Insured: Anonymous User
+
+        Description: Minor fender bender in parking lot.
+        Estimated Repair Cost: $1,500
+        """
+
+        # Setup mock query chain to return None (policy not found)
+        mock_query = MagicMock()
+        mock_filter = MagicMock()
+        mock_filter.first.return_value = None
+        mock_query.filter.return_value = mock_filter
+        mock_db_session.query.return_value = mock_query
+
         # Setup mock engine
         mock_engine = AsyncMock()
         mock_engine.analyze = AsyncMock(
@@ -151,7 +170,7 @@ class TestFNOLAnalyzeEndpoint:
 
         response = client.post(
             "/api/v1/fnol/analyze",
-            json={"content": sample_fnol_text},
+            json={"content": fnol_without_policy},
         )
 
         assert response.status_code == 200

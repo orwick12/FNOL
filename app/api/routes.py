@@ -165,13 +165,20 @@ async def analyze_fnol_text(
                 detail="FNOL content is empty or invalid",
             )
 
-        # Look up policy if provided
+        # Determine policy number: use provided value or extract from document
+        policy_number = request.policy_number
+        if not policy_number:
+            policy_number = parser.extract_policy_number(parsed_content)
+            if policy_number:
+                logger.info(f"Extracted policy number from document: {policy_number}")
+
+        # Look up policy
         policy_info = None
         policy_found = False
-        if request.policy_number:
+        if policy_number:
             policy = (
                 db.query(Policy)
-                .filter(Policy.policy_number == request.policy_number)
+                .filter(Policy.policy_number == policy_number)
                 .first()
             )
             if policy:
@@ -193,7 +200,7 @@ async def analyze_fnol_text(
             db=db,
             analysis=analysis,
             fnol_content=parsed_content,
-            policy_number=request.policy_number,
+            policy_number=policy_number,
         )
 
         processing_time = (time.time() - start_time) * 1000
@@ -256,12 +263,19 @@ async def analyze_fnol_file(
                 detail="Could not extract text from uploaded file",
             )
 
-        # Look up policy if provided
+        # Determine policy number: use provided value or extract from document
+        effective_policy_number = policy_number
+        if not effective_policy_number:
+            effective_policy_number = parser.extract_policy_number(parsed_content)
+            if effective_policy_number:
+                logger.info(f"Extracted policy number from uploaded file: {effective_policy_number}")
+
+        # Look up policy
         policy_info = None
         policy_found = False
-        if policy_number:
+        if effective_policy_number:
             policy = (
-                db.query(Policy).filter(Policy.policy_number == policy_number).first()
+                db.query(Policy).filter(Policy.policy_number == effective_policy_number).first()
             )
             if policy:
                 policy_found = True
@@ -282,7 +296,7 @@ async def analyze_fnol_file(
             db=db,
             analysis=analysis,
             fnol_content=parsed_content,
-            policy_number=policy_number,
+            policy_number=effective_policy_number,
         )
 
         processing_time = (time.time() - start_time) * 1000
