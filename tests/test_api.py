@@ -1,8 +1,10 @@
 """API endpoint tests."""
 
-from unittest.mock import patch, AsyncMock, MagicMock
+from unittest.mock import patch, MagicMock
 
 import pytest
+
+from app.api.schemas import AnalysisResult, ExtractedData
 
 
 class TestHealthEndpoint:
@@ -70,9 +72,14 @@ class TestFNOLAnalyzeEndpoint:
     """Tests for the FNOL analysis endpoint."""
 
     @patch("app.api.routes.save_fnol_record")
-    @patch("app.api.routes.get_decision_engine")
     def test_analyze_fnol_text_success(
-        self, mock_get_engine, mock_save_record, client, mock_db_session, sample_fnol_text, sample_policy
+        self,
+        mock_save_record,
+        client,
+        mock_db_session,
+        mock_decision_engine,
+        sample_fnol_text,
+        sample_policy,
     ):
         """Test successful FNOL text analysis."""
         # Setup mock query chain for policy lookup
@@ -82,24 +89,19 @@ class TestFNOLAnalyzeEndpoint:
         mock_query.filter.return_value = mock_filter
         mock_db_session.query.return_value = mock_query
 
-        # Setup mock engine
-        mock_engine = AsyncMock()
-        mock_engine.analyze = AsyncMock(
-            return_value=MagicMock(
-                needs_review=False,
-                confidence=0.92,
-                reasoning="Simple claim with clear liability",
-                risk_factors=[],
-                extracted_data=MagicMock(
-                    incident_date="2026-01-15",
-                    incident_type="collision",
-                    estimated_amount=3500.0,
-                    parties_involved=2,
-                ),
-                usage=None,
-            )
+        mock_decision_engine.analyze.return_value = AnalysisResult(
+            needs_review=False,
+            confidence=0.92,
+            reasoning="Simple claim with clear liability",
+            risk_factors=[],
+            extracted_data=ExtractedData(
+                incident_date="2026-01-15",
+                incident_type="collision",
+                estimated_amount=3500.0,
+                parties_involved=2,
+            ),
+            usage=None,
         )
-        mock_get_engine.return_value = mock_engine
 
         # Mock save_fnol_record to avoid ARRAY type issues
         mock_save_record.return_value = MagicMock(id=1)
@@ -127,9 +129,8 @@ class TestFNOLAnalyzeEndpoint:
         assert response.status_code == 400
 
     @patch("app.api.routes.save_fnol_record")
-    @patch("app.api.routes.get_decision_engine")
     def test_analyze_fnol_without_policy(
-        self, mock_get_engine, mock_save_record, client, mock_db_session
+        self, mock_save_record, client, mock_db_session, mock_decision_engine
     ):
         """Test FNOL analysis without policy number in request or document."""
         # Use content without a policy number so extraction returns None
@@ -151,19 +152,14 @@ class TestFNOLAnalyzeEndpoint:
         mock_query.filter.return_value = mock_filter
         mock_db_session.query.return_value = mock_query
 
-        # Setup mock engine
-        mock_engine = AsyncMock()
-        mock_engine.analyze = AsyncMock(
-            return_value=MagicMock(
-                needs_review=True,
-                confidence=0.75,
-                reasoning="No policy info available",
-                risk_factors=["no_policy_info"],
-                extracted_data=MagicMock(),
-                usage=None,
-            )
+        mock_decision_engine.analyze.return_value = AnalysisResult(
+            needs_review=True,
+            confidence=0.75,
+            reasoning="No policy info available",
+            risk_factors=["no_policy_info"],
+            extracted_data=ExtractedData(),
+            usage=None,
         )
-        mock_get_engine.return_value = mock_engine
 
         # Mock save_fnol_record to avoid ARRAY type issues
         mock_save_record.return_value = MagicMock(id=1)

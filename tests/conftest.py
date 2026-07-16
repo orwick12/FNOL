@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.api.routes import get_decision_engine
 from app.database.connection import get_db
 
 
@@ -33,6 +34,21 @@ def client(mock_db_session):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture
+def mock_decision_engine(client):
+    """Replace the decision engine with a mock that never calls the Claude API.
+
+    Routes bind get_decision_engine through Depends() at import time, so patching
+    the module attribute has no effect and the real engine still runs. Overriding
+    it in the app registry is the only interception point.
+    """
+    engine = MagicMock()
+    engine.analyze = AsyncMock()
+    app.dependency_overrides[get_decision_engine] = lambda: engine
+    yield engine
+    app.dependency_overrides.pop(get_decision_engine, None)
 
 
 @pytest.fixture
