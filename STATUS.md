@@ -1,13 +1,29 @@
 # FNOL Processing Web Application - Project Status
 
 ## Current Status
-**Phase**: Milestone 10 - QA Validation & Documentation
-**Last Updated**: February 3, 2026
-**Active Agent**: PM Integrator
+**Phase**: Milestone 11 - Test Integrity & Live Test Fixtures
+**Last Updated**: July 16, 2026
+**Active Agent**: Backend Dev
 
 ---
 
 ## Milestones
+
+### Milestone 11: Test Integrity & Live Test Fixtures [COMPLETE]
+- [x] **BUG FIXED**: Two API tests were calling the real Anthropic API (see Known Issues)
+- [x] Added `mock_decision_engine` fixture using `app.dependency_overrides`
+- [x] Tests now return real `AnalysisResult` objects instead of `MagicMock`
+- [x] Verified suite makes zero outbound calls to api.anthropic.com (54/54 pass offline)
+- [x] **BUG FIXED**: Haiku 4.5 pricing corrected $0.80/$4.00 -> $1.00/$5.00 per 1M tokens
+- [x] **BUG FIXED**: `LLMService` default model was `claude-sonnet-4-20250514` (retired 2026-06-15)
+- [x] Refreshed `MODEL_PRICING` to current lineup (haiku-4-5, sonnet-5, opus-4-8)
+- [x] Added 6 live-test FNOL fixtures (16-21) covering previously untested exclusions
+- [x] **BUG FIXED**: `requirements.txt` pinned `anthropic==0.18.1` despite Milestone 7
+      recording an upgrade to 0.77.0 - a fresh install silently got the old SDK.
+      Now pinned to 0.116.0, verified against the live API call path (54/54 pass).
+- [x] **BUG FIXED**: `.env.example` was referenced by CLAUDE.md and STATUS.md but was
+      never committed, so the documented `cp .env.example .env` Quick Start failed.
+      Created from the Settings class in config.py and verified end to end.
 
 ### Milestone 10: QA Validation & Documentation [COMPLETE]
 - [x] Dashboard UI tested - visual inspection passed
@@ -169,6 +185,25 @@
 49. `sample_data/14_straightforward_auto.txt` - Auto-approve scenario
 50. `sample_data/15_rideshare_exclusion.txt` - Rideshare exclusion scenario
 
+### Live Test Fixtures (Added Jul 16, 2026)
+These exercise seeded policy exclusions that files 01-15 never touched. The
+`coverage_concern` guardrail keywords ("exclusion", "not covered") are adjuster
+vocabulary that no claimant writes, so files 16-18 are NOT caught by keyword
+matching — they isolate the LLM's coverage reasoning against the policy's
+`exclusions` list. Run these against a real API key.
+
+| File | Policy | Tests | Expected |
+|------|--------|-------|----------|
+| `16_earthquake_exclusion.txt` | HOME-112233 | `earthquake` exclusion, $30,700 | Review - exclusion + high value |
+| `17_commercial_use_exclusion.txt` | AUTO-001234 | `commercial_use` exclusion (food delivery) | Review - exclusion |
+| `18_commercial_cyber_exclusion.txt` | COMM-987654 | `cyber_liability` exclusion, ransomware | Review - exclusion + high value |
+| `19_deer_strike_comprehensive.txt` | AUTO-005678 | Clean comprehensive baseline, $6,400 | Low severity, no exclusion |
+| `20_windshield_glass_only.txt` | AUTO-555666 | Minimal clean claim, $650 | Auto-approve candidate |
+| `21_vehicle_theft_total_loss.txt` | AUTO-444555 | High value + `arson` fraud keyword | Escalate |
+
+Still untested after this batch: `intentional_damage` (HOME-112233),
+`professional_errors` and `pollution` (COMM-987654).
+
 ### Guardrails & Dashboard (Milestone 9)
 36. `config/guardrails.yaml` - Guardrails configuration
 37. `app/services/guardrails.py` - GuardrailService class
@@ -196,6 +231,12 @@
 
 | Date | Agent | Action |
 |------|-------|--------|
+| 2026-07-16 | DevOps | Created .env.example; verified `cp .env.example .env` Quick Start boots |
+| 2026-07-16 | DevOps | Upgraded anthropic SDK pin 0.18.1 -> 0.116.0, verified call path |
+| 2026-07-16 | Backend | Added 6 live-test FNOL fixtures (16-21) for untested policy exclusions |
+| 2026-07-16 | Backend | Fixed Haiku 4.5 pricing and retired default model in llm_service.py |
+| 2026-07-16 | Backend | Fixed 2 API tests that were silently calling the real Anthropic API |
+| 2026-07-16 | DevOps | Rebuilt local env from bare clone (colima + Postgres 5433 + py3.11 venv) |
 | 2026-02-03 | PM | Created docs/user-guide.md - comprehensive dashboard documentation |
 | 2026-02-03 | QA | Completed QA validation - all 15 test scenarios passed |
 | 2026-02-03 | Backend | Fixed policy number extraction bug - routes now extract from document when not in request |
@@ -325,6 +366,53 @@ uvicorn app.main:app --reload
 ---
 
 ## Known Issues / Blockers
+
+### RESOLVED: API Tests Called the Real Anthropic API (Jul 16, 2026)
+**Severity**: High
+**Status**: Fixed
+
+**Symptom**: `test_analyze_fnol_text_success` and `test_analyze_fnol_without_policy`
+passed only when a valid `ANTHROPIC_API_KEY` was present. With a dummy key they
+failed on HTTP 401. The historical "54/54 passing" was really 52/54 plus two
+tests billing live API calls on every run.
+
+**Root Cause**: Both tests used `@patch("app.api.routes.get_decision_engine")`.
+That function is bound via `Depends(get_decision_engine)` at routes.py:152 and
+:237, which FastAPI resolves when the route is *registered* — it captures the
+original function object. Patching the module attribute afterwards never took
+effect, so the real `DecisionEngine` ran and called Claude. (By contrast,
+`@patch("app.api.routes.save_fnol_record")` works, because that function is
+looked up on the module at call time inside the route body.)
+
+A second, masked bug: the mocked engine returned a `MagicMock`, which
+`FNOLResponse.analysis` rejects (it requires an `AnalysisResult`). The live call
+was the only reason the response validated at all.
+
+**Fix Applied**:
+- Added `mock_decision_engine` fixture in `tests/conftest.py` that registers
+  `app.dependency_overrides[get_decision_engine]` — the same mechanism already
+  used for `get_db`, and the only interception point for a `Depends()` binding.
+- Tests now build real `AnalysisResult` / `ExtractedData` objects.
+- Verified with `--log-cli-level=INFO`: zero requests to api.anthropic.com.
+
+**Guard**: if a test needs a real `AnalysisResult`, build the schema object.
+Never patch a symbol that is bound through `Depends()` — override it instead.
+
+---
+
+### RESOLVED: Stale Pricing and Retired Default Model (Jul 16, 2026)
+**Severity**: Medium
+**Status**: Fixed
+
+- `MODEL_PRICING` listed Haiku 4.5 at $0.80/$4.00; actual is $1.00/$5.00, so all
+  recorded costs under-reported by ~20%. Historical `usage` rows in
+  `fnol_records` predate the fix and remain low.
+- `LLMService.__init__` defaulted to `claude-sonnet-4-20250514`, which retired
+  2026-06-15 and would 404. Not hit in practice because `config.py` passes
+  `claude-haiku-4-5`, but it was live for any direct construction. Default now
+  matches the documented config default.
+
+---
 
 ### RESOLVED: Policy Number Extraction Bug (Feb 3, 2026)
 **Severity**: High
