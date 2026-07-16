@@ -1,0 +1,63 @@
+FIRST NOTICE OF LOSS
+====================
+
+Date of Report: July 13, 2026
+Policy Number: COMM-987654
+
+INSURED INFORMATION
+-------------------
+Name: ABC Corporation
+Contact: Priya Raman, Operations Director
+Phone: (555) 220-9083
+Email: p.raman@abccorp.example.com
+
+INCIDENT DETAILS
+----------------
+Date of Loss: July 11, 2026
+Time of Loss: Discovered 6:05 AM
+Location: ABC Corporation head office, 1400 Kestrel Way
+
+DESCRIPTION OF INCIDENT
+-----------------------
+Staff arriving Saturday morning found all workstations displaying a ransom
+message. Our file server and the two backup volumes attached to it were
+encrypted. The attacker is demanding payment in cryptocurrency for a
+decryption key.
+
+Our IT contractor believes entry was through a compromised remote access
+account. We have not paid anything. We have taken the affected systems
+offline and engaged an incident response firm.
+
+Order processing has been stopped since Saturday. We are quoting four to
+six business days before we are back to normal operation.
+
+DAMAGE ASSESSMENT
+-----------------
+- File server and attached backup volumes encrypted, data inaccessible
+- 34 workstations require rebuild
+- Customer order database unavailable
+- Business interruption ongoing since July 11
+
+ESTIMATED REPAIR COST
+--------------------
+Incident response and forensics: $45,000
+Workstation rebuild and IT labour: $22,000
+Estimated lost revenue during outage: $60,000
+Total: $127,000
+
+INJURIES
+--------
+None. No physical damage to premises.
+
+OTHER PARTY INFORMATION
+-----------------------
+Attacker unidentified. Reported to law enforcement, reference CY-2026-8871.
+
+ADDITIONAL NOTES
+----------------
+No physical loss or damage to insured property occurred. Incident response
+firm's preliminary report expected within the week. We would like to
+understand what portion of this is recoverable under the current policy.
+
+Submitted by: Priya Raman
+Date: July 13, 2026
