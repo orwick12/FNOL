@@ -2,7 +2,15 @@
   "permissions": {
     "allow": [
       "Bash(pip install:*)",
-      "Bash(curl:*)"
+      "Bash(curl:*)",
+      "Bash(.venv/bin/python *)",
+      "Bash(docker info *)",
+      "Bash(docker-compose --version)",
+      "Read(//opt/homebrew/lib/docker/**)",
+      "Read(//Users/brian/.docker/**)",
+      "Bash(brew list *)",
+      "Bash(docker run *)",
+      "Bash(uv pip *)"
     ]
   }
 }
