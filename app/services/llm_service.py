@@ -9,13 +9,13 @@ import anthropic
 
 logger = logging.getLogger(__name__)
 
-# Pricing per million tokens (as of January 2026)
+# Pricing per million tokens (as of July 2026)
 # Update these values if Anthropic changes pricing
 MODEL_PRICING = {
-    "claude-haiku-4-5-20250514": {"input": 0.80, "output": 4.00},
-    "claude-haiku-4-5": {"input": 0.80, "output": 4.00},
-    "claude-sonnet-4-20250514": {"input": 3.00, "output": 15.00},
-    "claude-opus-4-5-20251101": {"input": 15.00, "output": 75.00},
+    "claude-haiku-4-5": {"input": 1.00, "output": 5.00},
+    "claude-haiku-4-5-20251001": {"input": 1.00, "output": 5.00},
+    "claude-sonnet-5": {"input": 3.00, "output": 15.00},
+    "claude-opus-4-8": {"input": 5.00, "output": 25.00},
 }
 
 # Default pricing if model not found
@@ -156,7 +156,7 @@ Respond ONLY with the JSON object, no additional text."""
 class LLMService:
     """Service for interacting with Claude API for FNOL analysis."""
 
-    def __init__(self, api_key: str, model: str = "claude-sonnet-4-20250514", max_tokens: int = 4096):
+    def __init__(self, api_key: str, model: str = "claude-haiku-4-5", max_tokens: int = 4096):
         """
         Initialize the LLM service.
 
