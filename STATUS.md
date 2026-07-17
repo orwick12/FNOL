@@ -1,13 +1,56 @@
 # FNOL Processing Web Application - Project Status
 
 ## Current Status
-**Phase**: Milestone 11 - Test Integrity & Live Test Fixtures
-**Last Updated**: July 16, 2026
+**Phase**: Track 2 M7 - Investigation API + Dashboard
+**Last Updated**: July 17, 2026
 **Active Agent**: Backend Dev
 
 ---
 
 ## Milestones
+
+### Track 2 M7: Investigation API + Dashboard [COMPLETE]
+Governed surface on the claims-investigation agent (see docs/governance, plan
+`immutable-dazzling-treehouse.md`). Background execution via `asyncio.create_task`
++ `RunRegistry` (NOT FastAPI BackgroundTasks — needs a cancellable handle for the
+kill switch).
+- [x] `app/agent/readiness.py` - `AGENT_READY` + `require_agent_ready` 503 gate
+      (gates launch ONLY; reads/kill/approve stay available on a failed boot gate)
+- [x] `app/agent/service.py` - shared `build_investigation_row` (API + CLI can't
+      drift), `run_and_finalise` (sets `started_at`, persists `brief_warnings`,
+      error-finalises so a run never sticks at "running"), `launch`, dual-path
+      `request_kill`, `approve_pending`/`reject_pending` (FOR UPDATE, atomic),
+      `reconcile_orphaned_runs`
+- [x] **BUG FIXED**: `started_at` was never written anywhere; now set at run start
+- [x] **GAP FIXED**: `verify_brief_against_audit` output was never persisted; now
+      written to `brief_warnings`
+- [x] **GAP FIXED**: `RunRegistry.cancel_all` was never called; now wired into
+      lifespan shutdown and cancels+awaits so the terminal "killed" write survives
+- [x] JSON API `app/api/agent_routes.py` - POST 202 launch, GET status/actions,
+      kill, approve/reject; `agent_schemas.py` with `extra="forbid"` (rejects a
+      caller trying to widen a frozen bound -> 422)
+- [x] Dashboard `app/api/agent_dashboard_routes.py` + `app/templates/agent/*`;
+      DENIED rows red and never filtered; no-auth banner on identity AND approval;
+      auto-poll (turns/calls derived live from the action log)
+- [x] `main.py`: startup reconciliation of zombie "running" rows, router wiring
+- [x] `scripts/run_investigation.py` refactored onto `build_investigation_row`
+- [x] `tests/test_agent_api.py` - 13 offline tests (ScriptedProvider, real PG,
+      zero API calls): run semantics, 202->terminal poll, double-approve 409,
+      non-SIU approval 400, readiness 503, extra=forbid 422
+- [x] **91 tests pass**, fully offline. **Live run** (investigation 227, claim 38):
+      completed in 19 turns / $0.15, found ring 38-41 (4/5), zero near-misses,
+      zero groundedness warnings.
+- [x] **FINDING + FIX (SIU gate)**: `open_siu_referral` had NEVER been called in
+      any live run (0 across all history) - the prompt only mentioned it under
+      "what you cannot do", so a real model never proposed and the approval gate
+      fired only under the scripted canary. Prompt bumped `1.0.0 -> 1.1.0` with a
+      positive "propose before submit_brief" instruction. **Re-verified live**
+      (investigation 498, v1.1.0): agent proposed referral for [38,39,40,41] ->
+      approved via dashboard -> SIU referral #30 opened with `opened_by` = the
+      human, double-approve refused 409. Evidence:
+      `docs/governance/evidence/m7-siu-referral-gate.md`. Lesson: the gate's
+      reliability is prompt-engineered; containment never depended on it.
+- [x] Dropped the dead `Investigation.transcript` column (declared, never used).
 
 ### Milestone 11: Test Integrity & Live Test Fixtures [COMPLETE]
 - [x] **BUG FIXED**: Two API tests were calling the real Anthropic API (see Known Issues)

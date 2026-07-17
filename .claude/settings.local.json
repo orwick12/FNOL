@@ -10,7 +10,8 @@
       "Read(//Users/brian/.docker/**)",
       "Bash(brew list *)",
       "Bash(docker run *)",
-      "Bash(uv pip *)"
+      "Bash(uv pip *)",
+      "Bash(cd *)"
     ]
   }
 }
