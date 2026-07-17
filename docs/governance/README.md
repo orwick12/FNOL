@@ -29,18 +29,27 @@ same thing, and conflating them will cause the group to under-scope the problem.
 | Blast radius | A wrong field in a database row | Whatever its tools can reach |
 | Failure mode | Bad classification | Bad classification **plus** unintended action |
 
-This repo is the left column. It is an LLM that **advises**, wrapped in rules
-that **decide**. It has no tools and cannot act.
+This repo demonstrates **both** columns. It began as the left column only — an
+LLM that **advises**, wrapped in rules that **decide**, with no tools — and that
+constrained system (Track 1) is documented in `patterns.md`. It now also carries a
+**Track 2**: a claims-investigation agent (`app/agent/`) that **acts**, added
+deliberately so the right-column controls could be shown in working code rather
+than described in the abstract. Its control set is `agent-controls.md`; the
+decision to build it — and why *not* to make triage itself an agent — is
+`docs/adr/0008-governed-investigation-agent.md`.
 
 That distinction matters because the left column is the easier problem, and
-solving it does not solve the right one. Agents add categories of risk this repo
-never faces — tool permissions, unbounded loops, data exfiltration, actions that
-cannot be undone.
+solving it does not solve the right one. Agents add categories of risk the
+constrained system never faces — tool permissions, unbounded loops, data
+exfiltration, actions that cannot be undone — which is exactly why Track 2 exists,
+and why its controls are the harder, more instructive half of the exhibit.
 
-**The honest framing for the CIO:** roughly two-thirds of what this repo
-demonstrates transfers directly to agents. The remaining third of agent
-governance is not represented here at all, and is where the hard problems live.
-`roadmap.md` covers that gap explicitly.
+**The honest framing for the CIO:** most of what the constrained system
+demonstrates transfers directly to agents, but agent governance adds controls it
+never needed — permissions, blast-radius limits, approval gates, autonomy bounds,
+action audit. Track 2 now implements most of these; `roadmap.md` marks each as
+done, partial, or still a gap (authentication and an agent inventory are the
+load-bearing gaps).
 
 A useful corollary for policy: *if a use case can be solved by the left column,
 require that it is.* Constraining an LLM to advise while deterministic code
@@ -66,6 +75,14 @@ Pattern 3 is the one most governance programs miss. A stored
 `human_override_action` turns "is the AI any good?" from an opinion into a query
 — override rate by severity, by claim type, over time. Governance that cannot be
 measured is theatre.
+
+Those seven are Track 1, the constrained system. The investigation agent adds a
+second set — the agent controls **A1–A7** (tool permissions and blast radius,
+approval gates on irreversible actions, autonomy bounds and a kill switch, identity
+and attribution, action-level audit, untrusted-content containment, and
+inventory), each mapped to its enforcing code and a passing canary in
+`agent-controls.md`. The canary discipline behind them comes straight from the
+cautionary finding below.
 
 ## Honest status
 
@@ -111,7 +128,11 @@ detail in `docs/adr/0007-subscription-llm-provider-via-claude-cli.md`.
 
 1. Run it. `sample_data/README.md` has 38 fixtures with documented expected
    outcomes; the dashboard shows the decision path end to end.
-2. Read `patterns.md` — the seven mechanisms and how to generalize them.
-3. Read `roadmap.md` — what is missing here and what agent governance adds.
-4. Decide scope: is the mandate to govern **decision systems**, **agents**, or
+2. Read `patterns.md` — the seven Track-1 mechanisms and how to generalize them.
+3. Read `agent-controls.md` and `docs/adr/0008-governed-investigation-agent.md` —
+   the Track-2 agent, its seven controls (A1–A7), and why it was built as a
+   separate track rather than by making triage itself an agent.
+4. Read `roadmap.md` — what is missing here and what agent governance adds, now
+   tagged done / partial / gap per item.
+5. Decide scope: is the mandate to govern **decision systems**, **agents**, or
    both? They need different controls, and the answer sets the group's agenda.

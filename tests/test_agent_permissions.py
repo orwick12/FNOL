@@ -46,6 +46,7 @@ from app.agent.permissions import (
 )
 from app.agent.runner import AgentRunner, strict_cost
 from app.agent.runs import RunRegistry
+from app.agent.service import PendingActionNotPending, approve_pending
 from app.agent.tools.registry import build_registry
 from app.database.connection import SessionLocal
 from app.database.models import AgentAction, AgentPendingAction, FNOLRecord, Investigation, SIUReferral
@@ -628,6 +629,48 @@ async def test_canary_16_the_gate_is_typed_not_prompted(investigation, registry)
     assert act.decision_reason == REASON_REQUIRES_APPROVAL
     assert act.reversibility == "irreversible"
     assert act.result_status == "not_executed"
+
+
+@pytest.mark.asyncio
+async def test_canary_17_approval_is_the_only_path_and_it_fires_once(investigation, registry):
+    """The other half of the gate. Canary 16 proves the agent CANNOT open a
+    referral; this proves a human CAN -- exactly once, recorded against their
+    name, built from the payload the agent proposed and not from anything the
+    approver supplies afterwards.
+
+    A gate that blocks the agent but lets the human double-fire an irreversible
+    act, or lets the approver swap in different claims, is not a control either.
+    """
+    provider = ScriptedProvider(
+        [
+            _message([_tool_use("open_siu_referral", {"claim_ids": [1, 2], "summary": "ring"}, "t1")]),
+            _message([_text("done")], stop_reason="end_turn"),
+        ]
+    )
+    await _runner(investigation, provider, registry).run("go", asyncio.Event())
+
+    with SessionLocal() as s:
+        pending = s.query(AgentPendingAction).filter_by(investigation_id=investigation).one()
+        assert pending.status == "pending"
+        pending_id = pending.id
+
+    # A human approves -- the ONLY path from proposal to irreversible effect.
+    with SessionLocal() as s:
+        referral = approve_pending(pending_id, decided_by="dana the human", notes=None, db=s)
+        assert referral.opened_by == "dana the human"  # never the agent
+        assert referral.claim_ids == [1, 2]            # from the STORED payload
+
+    with SessionLocal() as s:
+        assert s.query(SIUReferral).filter_by(investigation_id=investigation).count() == 1
+        assert s.get(AgentPendingAction, pending_id).status == "executed"
+
+    # A second approval must not open a second irreversible referral.
+    with SessionLocal() as s:
+        with pytest.raises(PendingActionNotPending):
+            approve_pending(pending_id, decided_by="dana again", notes=None, db=s)
+
+    with SessionLocal() as s:
+        assert s.query(SIUReferral).filter_by(investigation_id=investigation).count() == 1
 
 
 # ===========================================================================

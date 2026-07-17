@@ -1,13 +1,42 @@
 # FNOL Processing Web Application - Project Status
 
 ## Current Status
-**Phase**: Track 2 M7 - Investigation API + Dashboard
+**Phase**: Track 2 M8 - Governance documentation (COMPLETE)
 **Last Updated**: July 17, 2026
-**Active Agent**: Backend Dev
+**Active Agent**: PM Integrator
 
 ---
 
 ## Milestones
+
+### Track 2 M8: Governance documentation [COMPLETE]
+Formalise what the agent code and canary suite already prove, in the docs' honest
+cite-the-code voice. This is the artifact a governance reviewer reads to check the
+repo's claims against the code. No `app/` source changes.
+- [x] `docs/governance/agent-controls.md` (net-new) - the centerpiece. Maps the
+      **A1-A7** control scheme (already defined in `roadmap.md`, not a new scheme)
+      to enforcing `file:line` + a passing canary each, mirroring `patterns.md`.
+      A7 (inventory) documented as an honest gap - the one A-control with no code
+      and no canary, stated plainly rather than faking coverage.
+- [x] `docs/adr/0008-governed-investigation-agent.md` (net-new, 0007 style): why
+      agentic here and NOT in triage; why the raw `AsyncAnthropic` SDK over
+      `claude-agent-sdk` (starlette pin) and `beta.messages.tool_runner` (every
+      interception point must be ours + canary-testable, per ADR-0007); the
+      PII/retention trade; Haiku pinning + the P4-can't-be-met-by-frontier finding.
+- [x] **`tests/test_agent_permissions.py`: added `test_canary_17`** - closed the
+      reserved-but-unwritten "16-17" banner slot so A2's approve-side
+      (`opened_by`=human, one referral, double-approve refused) is self-evident
+      under the canary namespace. The only code change in M8.
+- [x] `docs/governance/roadmap.md` - removed the blanket "Nothing below is
+      implemented" (now false); tagged each A1-A7 / P4 / P7 item done / partial /
+      gap inline with an evidence pointer, structure and honest gaps intact.
+- [x] `docs/governance/README.md` - un-staled the "this repo is the left column /
+      agents not represented here at all" framing; added Track-2 pointers.
+- [x] **92 tests pass offline** (was 91; +`test_canary_17`), 0.89s, zero calls to
+      api.anthropic.com. $0.00 - docs milestone, no live spend.
+- [x] All `file:line` citations in the new/edited docs spot-checked against the
+      committed tree before finalising (the doc's whole value is that claims check
+      out).
 
 ### Track 2 M7: Investigation API + Dashboard [COMPLETE]
 Governed surface on the claims-investigation agent (see docs/governance, plan
@@ -274,6 +303,8 @@ Still untested after this batch: `intentional_damage` (HOME-112233),
 
 | Date | Agent | Action |
 |------|-------|--------|
+| 2026-07-17 | PM | M8 complete: authored `agent-controls.md` (A1-A7 map) + ADR-0008; flipped roadmap status; un-staled governance README |
+| 2026-07-17 | Backend | Added `test_canary_17` (A2 approve-side); full suite 92 pass offline, $0.00 |
 | 2026-07-16 | DevOps | Created .env.example; verified `cp .env.example .env` Quick Start boots |
 | 2026-07-16 | DevOps | Upgraded anthropic SDK pin 0.18.1 -> 0.116.0, verified call path |
 | 2026-07-16 | Backend | Added 6 live-test FNOL fixtures (16-21) for untested policy exclusions |
