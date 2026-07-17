@@ -48,16 +48,27 @@ CONFIDENCE_THRESHOLD=0.85
 
 ### Running with Docker (Recommended)
 
-Start all services (application, PostgreSQL, pgAdmin):
+Bring up the whole stack — Postgres, a one-shot `init` (schema + sample policies +
+the seeded fraud ring + provisioning the read-only agent role), then the app:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
-Or start only the database and pgAdmin for local development:
+`init` runs to completion before the app serves, so the Track 2 investigation-agent
+endpoints are ready (not `503`) on first boot. API on `:8000`, dashboard at
+`/dashboard`, pgAdmin on `:8080`. Data lives in the `fnol_pgdata` volume.
+
+To cold-start from an empty database:
 
 ```bash
-docker-compose up -d db pgadmin
+docker compose down -v && docker compose up --build
+```
+
+Or start only the database and pgAdmin for host-based development:
+
+```bash
+docker compose up -d db pgadmin
 ```
 
 ### Running Locally
@@ -71,13 +82,15 @@ pip install -r requirements.txt
 2. Start PostgreSQL via Docker:
 
 ```bash
-docker-compose up -d db
+docker compose up -d db
 ```
 
-3. Seed the database with sample policies:
+3. Seed the database, seed the fraud ring, and provision the read-only agent role:
 
 ```bash
 python -m app.database.seed
+python -m app.database.seed_ring       # Track 2 fraud-ring fixtures
+python -m app.agent.provision          # read-only agent DB role (else agent endpoints 503)
 ```
 
 4. Run the application:

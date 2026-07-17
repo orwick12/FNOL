@@ -25,8 +25,9 @@ python -m app.database.seed
 # Run the application
 uvicorn app.main:app --reload
 
-# Or use Docker
-docker-compose up --build
+# Or use Docker (init seeds sample + ring data and provisions the read-only
+# agent role before the app serves; data in the fnol_pgdata volume)
+docker compose up --build
 ```
 
 ## Project Structure

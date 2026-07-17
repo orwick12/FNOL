@@ -30,6 +30,11 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy application code
 COPY app/ ./app/
 
+# Copy runtime config (guardrails.yaml). Without this the app cannot find
+# config/guardrails.yaml at /app/config and silently falls back to DEFAULT
+# guardrails, so triage would run with the wrong rules.
+COPY config/ ./config/
+
 # Change ownership to non-root user
 RUN chown -R appuser:appgroup /app
 

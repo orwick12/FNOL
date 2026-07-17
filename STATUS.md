@@ -1,13 +1,46 @@
 # FNOL Processing Web Application - Project Status
 
 ## Current Status
-**Phase**: Track 2 M9 complete (published Artifact) - M10 (Docker) next
+**Phase**: Track 2 M10 complete — Docker Compose cold-start verified from empty
 **Last Updated**: July 17, 2026
-**Active Agent**: PM Integrator
+**Active Agent**: DevOps
 
 ---
 
 ## Milestones
+
+### Track 2 M10: Docker Compose cold-start (agent-aware) [COMPLETE]
+`docker compose up --build` now cold-starts the whole exhibit from an EMPTY
+volume, verified from nothing (not against the working DB).
+- [x] Installed the compose plugin (`brew install docker-compose` + symlink into
+      `~/.docker/cli-plugins/`); `docker compose` resolves (was absent).
+- [x] **Dockerfile**: `COPY config/` — the image omitted it, so `guardrails.yaml`
+      was missing at runtime and `GuardrailService` silently used DEFAULT rules.
+- [x] **docker-compose.yml** rewritten: dropped obsolete `version: '3.8'`; agent
+      env via a YAML anchor (init + app can't drift on role/password); new one-shot
+      **`init`** service runs `seed → seed_ring → provision` and the app
+      `depends_on: init: service_completed_successfully` — provisioning stays a
+      visible, privileged, out-of-band step (the app never grants itself perms).
+- [x] **Isolated volume `fnol_pgdata`** (NOT the compose default, which would have
+      collided with the hand-started `fnol-db`'s `fnol_postgres_data`). Existing
+      dev volume + container left untouched.
+- [x] Docs: `README.md`, `CLAUDE.md`, `.env.example` (documented `AGENT_*` vars),
+      `docker-compose`→`docker compose`.
+- [x] **COLD-START VERIFY from empty `fnol_pgdata`**: init exits 0 (seeds 15
+      policies + 5-ring/18-noise claims, provisions `fnol_agent_ro`,
+      verify_readonly = "permission denied for table fnol_records"); app healthy,
+      `AGENT_READY` true; health/`/dashboard`/agent-dashboard = 200.
+- [x] **Canaries vs the container DB**: 38 pass (24 canaries + API) — the
+      provisioned RO role proven read-only (canaries 4-6 + meta) against Postgres
+      in the container, not just the dev DB.
+- [x] **Live investigation via the API** (investigation 28, Haiku 4.5, 21 turns,
+      **$0.194**): found the ring — `pattern_found`, claims [1,2,3,4], shared shop
+      (Vantage Collision, Kestrel Ave), 7-day timing, sub-limit amounts; proposed
+      SIU referral **gated → 1 pending, not executed**; zero groundedness warnings.
+      NOTE: fresh DB renumbers the ring to claim ids **1-5** (was 38-42 on the old
+      dev DB) since `seed_ring` inserts into an empty `fnol_records`.
+- [x] Env state: compose stack is now the running DB; hand-started `fnol-db` is
+      stopped (its `fnol_postgres_data` volume untouched, removable later).
 
 ### Track 2 M9: Management exhibit — published Artifact [COMPLETE]
 Five mermaid diagrams for the working group, honest about implemented-vs-gap in the
@@ -320,6 +353,7 @@ Still untested after this batch: `intentional_damage` (HOME-112233),
 
 | Date | Agent | Action |
 |------|-------|--------|
+| 2026-07-17 | DevOps | M10 complete: agent-aware docker compose; cold-start from empty volume verified end to end incl. live investigation (found the ring, $0.19) |
 | 2026-07-17 | PM | M9 complete: published management exhibit (5 mermaid diagrams) as a private Artifact; render confirmed |
 | 2026-07-17 | PM | M8 complete: authored `agent-controls.md` (A1-A7 map) + ADR-0008; flipped roadmap status; un-staled governance README |
 | 2026-07-17 | Backend | Added `test_canary_17` (A2 approve-side); full suite 92 pass offline, $0.00 |
@@ -415,13 +449,18 @@ Create user documentation for the dashboard:
 
 ### 5. Resume Local Environment
 ```bash
-# Start database and pgAdmin
-docker-compose up -d db pgadmin
+# Full stack (schema + seed + ring + provision + app), from empty if you add -v:
+docker compose up --build            # add `down -v` first for a true cold start
 
-# Clear cache and start application
-find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null
+# Or DB + pgAdmin only, then run the app on the host:
+docker compose up -d db pgadmin
+python -m app.database.seed && python -m app.database.seed_ring
+python -m app.agent.provision        # read-only agent role, else agent endpoints 503
 uvicorn app.main:app --reload
 ```
+Compose DB volume is `fnol_pgdata` on host port 5433. The old hand-started
+`fnol-db` (volume `fnol_postgres_data`) is stopped; `docker start fnol-db` revives
+that separate DB if needed.
 - API: http://localhost:8000/docs
 - Dashboard: http://localhost:8000/dashboard
 - pgAdmin: http://localhost:8080 (admin@admin.com / admin)

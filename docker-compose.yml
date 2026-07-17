@@ -1,32 +1,34 @@
-version: '3.8'
+# FNOL exhibit — full cold-start stack.
+#
+#   docker compose up --build
+#
+# brings up Postgres, runs a one-shot `init` (schema + sample/ring data + provision
+# the read-only agent role), then the app. The agent's read-only DB role is
+# provisioned by `init` BEFORE the app serves — the app never grants itself
+# permissions (see docs/governance/agent-controls.md, control A1). If provisioning
+# has not run, every agent endpoint returns 503 (the readiness boot gate).
+#
+# Cold-start from empty:  docker compose down -v && docker compose up --build
+# (the DB volume is named fnol_pgdata, isolated from any hand-started fnol-db.)
+
+x-app-env: &app-env
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY}
+  DATABASE_URL: postgresql://postgres:postgres@db:5432/fnol
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  DEBUG: ${DEBUG:-false}
+  LLM_MODEL: ${LLM_MODEL:-claude-haiku-4-5}
+  LLM_MAX_TOKENS: ${LLM_MAX_TOKENS:-4096}
+  HIGH_VALUE_CLAIM_THRESHOLD: ${HIGH_VALUE_CLAIM_THRESHOLD:-10000.00}
+  CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-0.85}
+  # Agent (Track 2). provision and app MUST share role/password: the app derives
+  # the agent's read-only connection from DATABASE_URL with these swapped in
+  # (app/config.py:agent_database_url_resolved).
+  AGENT_DB_ROLE: ${AGENT_DB_ROLE:-fnol_agent_ro}
+  AGENT_DB_PASSWORD: ${AGENT_DB_PASSWORD:-agent_ro_local_only}
+  AGENT_MODEL: ${AGENT_MODEL:-claude-haiku-4-5-20251001}
+  AGENT_VERIFY_READONLY_ON_STARTUP: ${AGENT_VERIFY_READONLY_ON_STARTUP:-true}
 
 services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    ports:
-      - "8000:8000"
-    environment:
-      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY}
-      - DATABASE_URL=postgresql://postgres:postgres@db:5432/fnol
-      - LOG_LEVEL=${LOG_LEVEL:-INFO}
-      - DEBUG=${DEBUG:-false}
-      - LLM_MODEL=${LLM_MODEL:-claude-haiku-4-5}
-      - LLM_MAX_TOKENS=${LLM_MAX_TOKENS:-4096}
-      - HIGH_VALUE_CLAIM_THRESHOLD=${HIGH_VALUE_CLAIM_THRESHOLD:-10000.00}
-      - CONFIDENCE_THRESHOLD=${CONFIDENCE_THRESHOLD:-0.85}
-    depends_on:
-      db:
-        condition: service_healthy
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
-      interval: 30s
-      timeout: 10s
-      retries: 3
-      start_period: 10s
-
   db:
     image: postgres:15-alpine
     environment:
@@ -44,6 +46,38 @@ services:
       retries: 5
       start_period: 10s
 
+  # One-shot: create schema + seed sample policies + seed the fraud ring, then
+  # provision the read-only agent role and self-verify it can only SELECT. Runs to
+  # completion before the app starts (app depends_on: service_completed_successfully).
+  init:
+    build: .
+    image: fnol-app:local
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["sh", "-c", "python -m app.database.seed && python -m app.database.seed_ring && python -m app.agent.provision"]
+    restart: "no"
+
+  app:
+    build: .
+    image: fnol-app:local
+    ports:
+      - "8000:8000"
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health')"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
   pgadmin:
     image: dpage/pgadmin4
     ports:
@@ -56,3 +90,4 @@ services:
 
 volumes:
   postgres_data:
+    name: fnol_pgdata

@@ -1,5 +1,54 @@
 # Handoff log
 
+## 2026-07-17 — feat/investigation-agent — Track 2 M8/M9/M10 done (governance docs, exhibit, Docker)
+
+**Status / where we are:** Track 2 is now fully landed. M7 (API + dashboard) was
+already committed; this session completed **M8, M9, M10** — all committed on
+`feat/investigation-agent`. The two-track governance exhibit is complete: the
+constrained triage system (Track 1) and the governed investigation agent (Track 2)
+both stand, documented, tested, and runnable from a single `docker compose up`.
+
+**Done this session:**
+- **M8 — Governance docs** (`d76b5fb`): `docs/governance/agent-controls.md` (net-new
+  centerpiece; maps controls **A1–A7** to file:line + a passing canary each,
+  mirroring `patterns.md`; A7 inventory documented as an honest gap),
+  `docs/adr/0008-governed-investigation-agent.md`, roadmap status flip (dropped the
+  false "nothing implemented"), README un-staled, and **`test_canary_17`** (A2
+  approve-side). 92 tests pass offline.
+- **M9 — Management exhibit** (`dc4320a`): a published private Artifact, 5 mermaid
+  diagrams (two-track contrast, Track-1 control-point map, agent blast radius,
+  "should this be an agent?" decision tree, roadmap phase/status). Render confirmed
+  by Brian. **URL: https://claude.ai/code/artifact/2bac83db-cda1-41ba-b0d3-cfc3c3cc3d74**
+  (private — share from the page menu). Source is in the session scratchpad, NOT
+  committed (the shareable link is the deliverable).
+- **M10 — Docker cold-start**: installed the compose plugin; agent-aware
+  `docker-compose.yml` with a one-shot `init` (seed → seed_ring → provision) and
+  app `depends_on: service_completed_successfully`; Dockerfile now `COPY config/`;
+  isolated volume `fnol_pgdata`. **Verified from an empty volume end to end**:
+  init exits 0, RO role provisioned + verify_readonly refuses writes, health +
+  dashboards 200, 38 canaries pass vs the container DB, and a **live investigation
+  (inv 28, $0.19) found the ring** (claims 1–4) and gated the SIU referral.
+
+**Environment state (changed):**
+- The **compose stack is now the running DB** (`docker compose` up; volume
+  `fnol_pgdata`, host port 5433). The old hand-started **`fnol-db` is stopped**
+  (its `fnol_postgres_data` volume is intact and untouched; `docker start fnol-db`
+  revives it, but you'd have a port clash with the compose db — only run one).
+- `docker compose` now works (plugin symlinked into `~/.docker/cli-plugins/`).
+- **Fresh-DB claim ids: the ring is 1–5** (not the old 38–42) because `seed_ring`
+  inserts into an empty `fnol_records`. Any doc/script that hardcodes 38 is only
+  valid against the old dev DB.
+
+**Next steps:** All milestones from the prior handoff (M7–M10) are complete. Open
+options if continuing: retire the old `fnol-db`/`fnol_postgres_data`; optionally
+commit the exhibit source into the repo (e.g. `docs/governance/exhibit.md` with
+mermaid fences that render on GitHub); address the documented gaps (P1 auth, A7
+inventory, the untested verifier branches / injection flag). Nothing is blocking.
+
+**Needs Brian:** decide whether to merge `feat/investigation-agent` → `main`.
+
+---
+
 ## 2026-07-17 — main (dirty) — Two-track governance exhibit, M0-M6 complete
 
 **Status / where we are:** Building a two-track AI governance exhibit for Brian's
