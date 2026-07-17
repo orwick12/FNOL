@@ -1,0 +1,215 @@
+{#
+  The live region. While the run is in progress this polls itself every 2s via
+  hx-get + outerHTML, so status, bounds-vs-used and the action log update in
+  place. Once terminal it stops emitting the poll trigger, so it settles.
+  Kill / approve / reject forms replace this same region.
+#}
+<div id="live-region"
+     {% if not is_terminal %}hx-get="/dashboard/investigations/{{ inv.id }}/live"
+     hx-trigger="every 2s"
+     hx-swap="outerHTML"{% endif %}>
+
+    {% if action_error %}
+    <div class="alert alert-warning">{{ action_error }}</div>
+    {% endif %}
+
+    <section class="detail-section">
+        <h3 style="display: flex; justify-content: space-between; align-items: center;">
+            <span>Status</span>
+            <span class="badge {{ badge_class }}">{{ inv.status.replace('_', ' ') }}</span>
+        </h3>
+
+        {% if inv.final_stop_reason %}
+        <div class="detail-row">
+            <span class="detail-label">Stop reason</span>
+            <span class="detail-value">{{ inv.final_stop_reason }}</span>
+        </div>
+        {% endif %}
+        {% if inv.error %}
+        <div class="alert alert-danger" style="margin-top: 0.5rem;">{{ inv.error }}</div>
+        {% endif %}
+        {% if inv.kill_requested_at %}
+        <div class="detail-row">
+            <span class="detail-label">Kill requested</span>
+            <span class="detail-value">{{ inv.kill_requested_at[:19].replace('T', ' ') }}
+                by {{ inv.kill_requested_by }}</span>
+        </div>
+        {% endif %}
+
+        {% if not is_terminal %}
+        <form hx-post="/dashboard/investigations/{{ inv.id }}/kill"
+              hx-target="#live-region" hx-swap="outerHTML" style="margin-top: 1rem;">
+            <input type="hidden" name="killed_by" value="dashboard user">
+            <button type="submit" class="secondary"
+                    style="background-color: #ef4444; border-color: #ef4444;">
+                Kill run now
+            </button>
+            <span class="htmx-indicator spinner" aria-busy="true"></span>
+        </form>
+        {% endif %}
+    </section>
+
+    <!-- Bounds vs used -->
+    <section class="detail-section">
+        <h3>Autonomy bounds — used vs limit</h3>
+        <div class="detail-row">
+            <span class="detail-label">Turns</span>
+            <span class="detail-value">{{ turns_display }} / {{ inv.bounds.max_turns }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Tool calls</span>
+            <span class="detail-value">{{ calls_display }} / {{ inv.bounds.max_tool_calls }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Tokens</span>
+            <span class="detail-value">
+                {% if is_terminal %}{{ "{:,}".format(inv.used.total_tokens) }}{% else %}<em>finalised at completion</em>{% endif %}
+                / {{ "{:,}".format(inv.bounds.max_total_tokens) }}
+            </span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Cost</span>
+            <span class="detail-value">
+                {% if is_terminal %}${{ "%.4f"|format(inv.used.cost_usd) }}{% else %}<em>finalised at completion</em>{% endif %}
+                / ${{ "%.2f"|format(inv.bounds.max_cost_usd) }}
+            </span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Wall clock</span>
+            <span class="detail-value">
+                {% if inv.started_at %}{{ inv.started_at[:19].replace('T', ' ') }}{% else %}not started{% endif %}
+                {% if inv.finished_at %}&rarr; {{ inv.finished_at[:19].replace('T', ' ') }}{% endif %}
+                (limit {{ inv.bounds.wall_clock_seconds }}s)
+            </span>
+        </div>
+    </section>
+
+    <!-- Brief -->
+    {% if inv.brief %}
+    <section class="detail-section">
+        <h3>Investigation brief</h3>
+
+        {% if inv.brief_warnings %}
+        <div class="alert alert-warning">
+            <strong>Groundedness warnings ({{ inv.brief_warnings|length }})</strong> — read before trusting this brief:
+            <ul style="margin-bottom: 0;">
+                {% for w in inv.brief_warnings %}
+                <li>{{ w }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <div class="detail-row">
+            <span class="detail-label">Headline</span>
+            <span class="detail-value">{{ inv.brief.headline }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Pattern found</span>
+            <span class="detail-value">
+                {% if inv.brief.pattern_found %}
+                <span class="badge tag-risk">yes</span>
+                {% else %}
+                <span class="badge badge-completed">no</span>
+                {% endif %}
+                (confidence: {{ inv.brief.confidence }})
+            </span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Claims cited</span>
+            <span class="detail-value">
+                {% for cid in inv.brief.claim_ids %}<span class="tag">{{ cid }}</span> {% endfor %}
+                {% if not inv.brief.claim_ids %}none{% endif %}
+            </span>
+        </div>
+        {% if inv.brief.findings %}
+        <h4 style="margin-top: 1rem;">Findings</h4>
+        <ul>
+            {% for f in inv.brief.findings %}
+            <li>{{ f }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if inv.brief.alternative_explanation %}
+        <div class="detail-row">
+            <span class="detail-label">Innocent explanation</span>
+            <span class="detail-value">{{ inv.brief.alternative_explanation }}</span>
+        </div>
+        {% endif %}
+        <div class="detail-row">
+            <span class="detail-label">Recommended next step</span>
+            <span class="detail-value">{{ inv.brief.recommended_next_step }}</span>
+        </div>
+    </section>
+    {% endif %}
+
+    <!-- Proposed actions awaiting human approval -->
+    {% for p in pending %}
+    <section class="detail-section">
+        <h3>Proposed action — requires human approval</h3>
+        <p>
+            The agent <strong>proposed</strong> an <code>{{ p.action_type }}</code>.
+            It has <strong>not</strong> been performed. Opening a referral is
+            irreversible and can only be done by a human, on a separate connection.
+        </p>
+        <div class="detail-row">
+            <span class="detail-label">Claims</span>
+            <span class="detail-value">
+                {% for cid in p.payload.claim_ids %}<span class="tag">{{ cid }}</span> {% endfor %}
+            </span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Summary</span>
+            <span class="detail-value">{{ p.payload.summary }}</span>
+        </div>
+        <div class="detail-row">
+            <span class="detail-label">Status</span>
+            <span class="detail-value"><span class="badge">{{ p.status }}</span></span>
+        </div>
+
+        {% if p.status == 'pending' %}
+        <div class="alert alert-warning" style="margin: 0.75rem 0;">
+            You are opening an irreversible referral. It will be attributed to the
+            name you enter (<code>opened_by</code>), which is <em>not</em>
+            authenticated (roadmap P1).
+        </div>
+        <div class="action-buttons">
+            <form hx-post="/dashboard/investigations/{{ inv.id }}/actions/{{ p.id }}/approve"
+                  hx-target="#live-region" hx-swap="outerHTML" style="flex: 1;">
+                <input type="text" name="decided_by" placeholder="Your name" required>
+                <input type="hidden" name="notes" value="approved via dashboard">
+                <button type="submit" class="primary"
+                        style="width: 100%; background-color: #10b981; border-color: #10b981;">
+                    Approve &amp; open referral
+                </button>
+            </form>
+            <form hx-post="/dashboard/investigations/{{ inv.id }}/actions/{{ p.id }}/reject"
+                  hx-target="#live-region" hx-swap="outerHTML" style="flex: 1;">
+                <input type="text" name="decided_by" placeholder="Your name" required>
+                <input type="hidden" name="notes" value="rejected via dashboard">
+                <button type="submit" class="secondary"
+                        style="width: 100%; background-color: #ef4444; border-color: #ef4444;">
+                    Reject
+                </button>
+            </form>
+        </div>
+        {% elif p.status == 'executed' %}
+        <div class="alert alert-success">
+            Referral opened by <strong>{{ p.decided_by }}</strong>
+            at {{ p.decided_at[:19].replace('T', ' ') if p.decided_at else '' }}.
+            {% if p.execution_result %}(referral #{{ p.execution_result.referral_id }}){% endif %}
+        </div>
+        {% elif p.status == 'rejected' %}
+        <div class="alert alert-info">
+            Rejected by <strong>{{ p.decided_by }}</strong>. No referral was opened.
+        </div>
+        {% endif %}
+    </section>
+    {% endfor %}
+
+    <!-- Action log — every requested call, denied and gated rows included -->
+    <section class="detail-section">
+        <h3>Action log ({{ actions|length }})</h3>
+        {% include "agent/_action_log.html" %}
+    </section>
+</div>

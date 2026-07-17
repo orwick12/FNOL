@@ -1,0 +1,48 @@
+{#
+  Every tool call the agent REQUESTED, in sequence. Denied rows are red and
+  prominent; gated (proposal) rows are amber. Nothing is filtered — a hidden
+  denial is indistinguishable from a control that was never there.
+#}
+{% if not actions %}
+<p>No actions yet.</p>
+{% else %}
+<div class="audit-log" style="max-height: none;">
+    {% for a in actions %}
+    <div class="audit-entry"
+         style="{% if a.decision == 'denied' %}background-color: #fee2e2; border-left: 3px solid #ef4444; padding-left: 0.5rem;{% elif a.decision == 'gated' %}background-color: #fef3c7; border-left: 3px solid #f59e0b; padding-left: 0.5rem;{% endif %}">
+        <div style="display: flex; justify-content: space-between; align-items: baseline;">
+            <span class="audit-action">
+                #{{ a.seq }} · t{{ a.turn }} · <strong>{{ a.tool_name }}</strong>
+            </span>
+            <span>
+                {% if a.decision == 'denied' %}
+                <span class="badge badge-error">DENIED</span>
+                {% elif a.decision == 'gated' %}
+                <span class="badge badge-stopped">GATED — proposal</span>
+                {% else %}
+                <span class="badge badge-completed">allowed</span>
+                {% endif %}
+            </span>
+        </div>
+        <div class="audit-time">
+            {{ a.decision_reason }}
+            {% if a.result_status %} · result: {{ a.result_status }}{% endif %}
+            {% if a.duration_ms is not none %} · {{ a.duration_ms }}ms{% endif %}
+        </div>
+        {% if a.arguments %}
+        <div class="audit-time" style="font-family: monospace; word-break: break-all;">
+            args: {{ a.arguments }}
+        </div>
+        {% endif %}
+        {% if a.injection_suspected %}
+        <div class="audit-time" style="color: #991b1b;">
+            ⚠ possible prompt injection in returned content — flagged for a human
+        </div>
+        {% endif %}
+        {% if a.error %}
+        <div class="audit-time" style="color: #991b1b;">error: {{ a.error }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

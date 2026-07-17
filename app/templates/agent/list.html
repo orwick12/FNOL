@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block title %}Investigations - FNOL Processing{% endblock %}
+
+{% block content %}
+<hgroup>
+    <h1>Claims Investigations</h1>
+    <p>Track 2 — a governed agent that looks for coordinated fraud <em>across</em> claims,
+       which single-claim triage is architecturally unable to see.</p>
+</hgroup>
+
+{% if launch_error %}
+<div class="alert alert-danger">{{ launch_error }}</div>
+{% endif %}
+
+{% if not agent_ready.ok %}
+<div class="alert alert-warning">
+    <strong>Agent unavailable.</strong> {{ agent_ready.detail }}
+    New investigations cannot be launched until the read-only control is verified,
+    but existing runs remain fully viewable below.
+</div>
+{% endif %}
+
+<section class="detail-section">
+    <h3>New investigation</h3>
+    <form action="/dashboard/investigations" method="post">
+        <label>
+            Objective
+            <textarea name="objective" rows="2" required
+                placeholder="Investigate claim 38 for signs of coordinated fraud involving other claims.">Investigate claim 38 for signs of coordinated fraud involving other claims. Start by reading the claim, then widen out. Report what you find, including finding nothing.</textarea>
+        </label>
+        <div class="grid">
+            <label>
+                Trigger claim ID (optional)
+                <input type="number" name="trigger_claim_id" value="38" min="1">
+            </label>
+            <label>
+                Authorised by
+                <input type="text" name="authorised_by" value="dashboard user" required>
+            </label>
+        </div>
+        <button type="submit" {% if not agent_ready.ok %}disabled{% endif %}>Launch investigation</button>
+    </form>
+</section>
+
+<div class="claims-list">
+    {% for inv in investigations %}
+    <a href="/dashboard/investigations/{{ inv.id }}" style="text-decoration: none; color: inherit;">
+        <article class="claim-card">
+            <div class="claim-header">
+                <span class="claim-id">Investigation #{{ inv.id }}</span>
+                <div class="claim-badges">
+                    <span class="badge {{ badge_for.get(inv.status, 'badge-stopped') }}">
+                        {{ inv.status.replace('_', ' ') }}
+                    </span>
+                    {% if inv.brief and inv.brief.pattern_found %}
+                    <span class="badge tag-risk">pattern found</span>
+                    {% endif %}
+                </div>
+            </div>
+            <div class="claim-meta">
+                <span>{{ inv.identity.agent_name }} v{{ inv.identity.agent_version }}</span>
+                <span>{{ inv.identity.model_id }}</span>
+                <span>{{ inv.used.turns }}/{{ inv.bounds.max_turns }} turns</span>
+                <span>${{ "%.4f"|format(inv.used.cost_usd) }}</span>
+            </div>
+            <div class="claim-meta">
+                <span>Authorised by: {{ inv.identity.authorised_by }}</span>
+                <span>Started: {{ inv.started_at[:19].replace('T', ' ') if inv.started_at else 'not yet' }}</span>
+            </div>
+        </article>
+    </a>
+    {% else %}
+    <p>No investigations yet. Launch one above.</p>
+    {% endfor %}
+</div>
+{% endblock %}

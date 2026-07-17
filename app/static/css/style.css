@@ -35,6 +35,34 @@
     color: #9d174d;
 }
 
+/* Investigation status badges (track 2) */
+.badge-queued {
+    background-color: #e5e7eb;
+    color: #374151;
+}
+
+.badge-running {
+    background-color: #dbeafe;
+    color: #1e40af;
+}
+
+.badge-completed {
+    background-color: #d1fae5;
+    color: #065f46;
+}
+
+/* A run halted by a bound or a refusal — not a clean finish, not a failure. */
+.badge-stopped {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-killed,
+.badge-error {
+    background-color: #fee2e2;
+    color: #991b1b;
+}
+
 /* Severity badges */
 .severity-low {
     background-color: #d1fae5;

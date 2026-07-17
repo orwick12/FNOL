@@ -1,0 +1,69 @@
+FIRST NOTICE OF LOSS
+====================
+
+Date of Report: July 9, 2026
+Policy Number: COMM-987654
+
+INSURED INFORMATION
+-------------------
+Business Name: Ridgeline Distribution LLC
+Contact: Operations Manager, Karen Diaz
+Phone: (555) 850-6600
+Email: k.diaz@ridgelinedist.com
+
+INCIDENT DETAILS
+----------------
+Date of Loss: July 8, 2026
+Time of Loss: 7:30 AM
+Location: Company depot yard, 1400 Industrial Parkway
+
+DESCRIPTION OF INCIDENT
+-----------------------
+A delivery van parked on an incline in the depot yard rolled backward after
+its parking brake failed. The van struck three other company vehicles in
+sequence before coming to rest against the loading dock wall.
+
+All four vehicles are owned by the insured business and covered under the
+commercial fleet policy. The yard was otherwise empty at that hour and no
+employees were in the path of the rolling vehicle.
+
+Maintenance records show the parking brake on the originating van was
+flagged at its last inspection and the repair had not yet been completed.
+
+DAMAGE ASSESSMENT
+-----------------
+Van 1 (2020 Ford Transit, originating vehicle):
+- Rear doors and frame crushed against dock wall
+Van 2 (2021 Ford Transit):
+- Driver side impact, door frame bent
+Van 3 (2019 Ram ProMaster):
+- Front end damage, radiator support bent
+Van 4 (2022 Ford Transit):
+- Rear quarter panel and bumper damage
+Loading dock wall:
+- Structural cracking to dock face
+
+ESTIMATED REPAIR COST
+--------------------
+Van 1: $22,000
+Van 2: $14,500
+Van 3: $16,000
+Van 4: $9,500
+Dock wall: $6,000
+Total: $68,000
+
+INJURIES
+--------
+None. No personnel were in the yard at the time.
+
+OTHER PARTY INFORMATION
+-----------------------
+None. All damaged property belongs to the insured business.
+
+ADDITIONAL NOTES
+----------------
+Four company vehicles plus fixed property involved. Maintenance deferral
+on the originating vehicle is documented in the fleet service log.
+
+Submitted by: Karen Diaz, Operations Manager
+Date: July 9, 2026

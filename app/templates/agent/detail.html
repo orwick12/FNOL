@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Investigation #{{ inv.id }} - FNOL Processing{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb">
+    <ul>
+        <li><a href="/dashboard">Dashboard</a></li>
+        <li><a href="/dashboard/investigations">Investigations</a></li>
+        <li>Investigation #{{ inv.id }}</li>
+    </ul>
+</nav>
+
+<header style="margin-bottom: 1.5rem;">
+    <h1 style="margin-bottom: 0.5rem;">Investigation #{{ inv.id }}</h1>
+    <p style="color: var(--muted-color);">{{ inv.objective }}</p>
+</header>
+
+{% if not inv.identity.authorisation_verified %}
+<div class="alert alert-danger">
+    <strong>No authentication (roadmap P1).</strong>
+    The authorising identity below is <em>self-asserted and unverified</em>. The
+    same applies to whoever approves an SIU referral: <code>opened_by</code> is
+    recorded, not authenticated. Treat every name on this page as a claim, not a
+    proof, until authentication exists.
+</div>
+{% endif %}
+
+<div class="detail-grid">
+    <!-- Left: identity (frozen at t0) -->
+    <div>
+        <section class="detail-section">
+            <h3>Agent identity &amp; delegated authority</h3>
+            <div class="detail-row">
+                <span class="detail-label">Agent</span>
+                <span class="detail-value">{{ inv.identity.agent_name }} v{{ inv.identity.agent_version }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Model (configured)</span>
+                <span class="detail-value">{{ inv.identity.model_id }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Model (served)</span>
+                <span class="detail-value">{{ inv.identity.model_served or 'not yet reported' }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Authorised by</span>
+                <span class="detail-value">
+                    {{ inv.identity.authorised_by }}
+                    <span class="badge badge-error" style="margin-left: 0.5rem;">unverified</span>
+                </span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Authorisation source</span>
+                <span class="detail-value">{{ inv.identity.authorisation_source }}</span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Database role</span>
+                <span class="detail-value">{{ inv.identity.db_role }} <small>(read-only)</small></span>
+            </div>
+            <div class="detail-row">
+                <span class="detail-label">Tool allowlist</span>
+                <span class="detail-value">
+                    <div class="tag-list">
+                        {% for tool in inv.identity.tool_allowlist %}
+                        <span class="tag">{{ tool }}</span>
+                        {% endfor %}
+                    </div>
+                </span>
+            </div>
+        </section>
+    </div>
+
+    <!-- Right: live region — status, bounds vs used, brief, action log -->
+    <div id="live-region-wrapper">
+        {% include "agent/_live.html" %}
+    </div>
+</div>
+{% endblock %}
