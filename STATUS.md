@@ -1,13 +1,30 @@
 # FNOL Processing Web Application - Project Status
 
 ## Current Status
-**Phase**: Track 2 M8 - Governance documentation (COMPLETE)
+**Phase**: Track 2 M9 complete (published Artifact) - M10 (Docker) next
 **Last Updated**: July 17, 2026
 **Active Agent**: PM Integrator
 
 ---
 
 ## Milestones
+
+### Track 2 M9: Management exhibit — published Artifact [COMPLETE]
+Five mermaid diagrams for the working group, honest about implemented-vs-gap in the
+docs' tone. Published as a private Artifact (share from the page to circulate).
+**URL**: https://claude.ai/code/artifact/2bac83db-cda1-41ba-b0d3-cfc3c3cc3d74
+- [x] Exhibit 01 - two-track contrast (constrained patterns 1-7 vs agent A1-A7)
+- [x] Exhibit 02 - control-point map: where Track 1's 7 patterns sit in the flow
+- [x] Exhibit 03 - agent blast radius: reachable / human-gated / walled, 3 layers
+- [x] Exhibit 04 - **"Should this be an agent?" decision tree** (the reusable one)
+- [x] Exhibit 05 - roadmap phases 0-4 with done/partial/gap status (matches M8 flip)
+- [x] Utilitarian-editorial design: cool-slate theme (light+dark), mono for control
+      IDs/citations, fixed light "exhibit plates" so mermaid stays legible in dark
+- [x] Source: `scratchpad/governance-exhibit.html` (not committed - shareable link
+      is the deliverable; ask if a repo-committed copy is wanted)
+- [x] **BUG FIXED**: strict-mode mermaid dropped HTML `<br/>` in labels, colliding
+      words ("claimsvia"); converted all 31 multi-line labels to markdown-string
+      syntax (backtick + real newline). Render confirmed by Brian.
 
 ### Track 2 M8: Governance documentation [COMPLETE]
 Formalise what the agent code and canary suite already prove, in the docs' honest
@@ -303,6 +320,7 @@ Still untested after this batch: `intentional_damage` (HOME-112233),
 
 | Date | Agent | Action |
 |------|-------|--------|
+| 2026-07-17 | PM | M9 complete: published management exhibit (5 mermaid diagrams) as a private Artifact; render confirmed |
 | 2026-07-17 | PM | M8 complete: authored `agent-controls.md` (A1-A7 map) + ADR-0008; flipped roadmap status; un-staled governance README |
 | 2026-07-17 | Backend | Added `test_canary_17` (A2 approve-side); full suite 92 pass offline, $0.00 |
 | 2026-07-16 | DevOps | Created .env.example; verified `cp .env.example .env` Quick Start boots |
