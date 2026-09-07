@@ -279,32 +279,47 @@ FNOL/
 │   ├── database/               # Database layer
 │   │   ├── connection.py       # DB connection
 │   │   ├── models.py           # SQLAlchemy models
-│   │   └── seed.py             # Sample data seeder
+│   │   ├── seed.py             # Sample data seeder
+│   │   └── seed_ring.py        # Track 2 fraud-ring fixtures
+│   ├── agent/                  # Track 2 governed investigation agent
+│   │   ├── permissions.py      # Tool allowlist and denial logging
+│   │   ├── runner.py           # Bounded loop and kill switch
+│   │   ├── provision.py        # Read-only agent DB role
+│   │   └── tools/              # The agent's registered tools
+│   ├── templates/              # Jinja2 dashboard templates
 │   ├── config.py               # Settings management
 │   └── main.py                 # FastAPI application entry
 ├── tests/                      # Pytest tests
 │   ├── conftest.py             # Test fixtures
 │   ├── test_api.py             # API endpoint tests
-│   └── test_services.py        # Service unit tests
+│   ├── test_services.py        # Service unit tests
+│   └── test_agent_permissions.py  # Blast-radius canaries
 ├── sample_data/                # Sample FNOL documents
 │   ├── sample_fnol.txt         # Standard claim example
 │   └── high_value_fnol.txt     # High-value claim example
-├── docs/                       # Documentation
-│   └── adr/                    # Architecture Decision Records
-│       └── 001-llm-based-analysis.md
+├── docs/                       # Documentation, read on demand
+│   ├── adr/                    # Architecture Decision Records
+│   ├── governance/             # AI-governance exhibit and evidence
+│   ├── project-history.md      # Milestone record and past bug root causes
+│   └── user-guide.md           # Dashboard user guide and glossary
+├── tasks/                      # handoff.md, todo.md, lessons.md
 ├── docker-compose.yml          # Service orchestration
 ├── Dockerfile                  # Container definition
+├── Makefile                    # Front door: make help
 ├── requirements.txt            # Python dependencies
-├── CLAUDE.md                   # Project instructions
-└── STATUS.md                   # Project status tracking
+├── AGENTS.md                   # Canonical instructions for coding agents
+└── CLAUDE.md                   # Claude Code adapter for AGENTS.md
 ```
 
 ## Testing
 
+`make check` is the gate — it byte-compiles the source and runs the full suite. The
+tests make no live API calls, but they do need Postgres up (`make db`).
+
 Run all tests:
 
 ```bash
-pytest
+make test        # or: pytest
 ```
 
 Run tests with coverage report:

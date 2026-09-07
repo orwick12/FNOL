@@ -1,9 +1,16 @@
-# FNOL Processing Web Application - Project Status
+# FNOL — project history
 
-## Current Status
-**Phase**: Track 2 M10 complete — Docker Compose cold-start verified from empty
-**Last Updated**: July 17, 2026
-**Active Agent**: DevOps
+The milestone record, the bug root-causes and the environment snapshots this
+project accumulated in `STATUS.md` up to 2026-07-17. This is **history, not
+state**: read it when you need to know why something is the way it is, or the
+root cause of a bug that was already fixed once.
+
+Where the live equivalents are: current state in `tasks/handoff.md`, open work in
+`tasks/todo.md`, the rules that still bind in `AGENTS.md`.
+
+Everything below is the record as it stood on 2026-07-17, minus the "Current
+Status" banner (superseded by `tasks/handoff.md`) and the open follow-ups (moved
+to `tasks/todo.md`).
 
 ---
 
@@ -400,7 +407,9 @@ Still untested after this batch: `intentional_damage` (HOME-112233),
 
 ---
 
-## Next Steps (Priority Order)
+## Next steps as recorded (superseded)
+
+Kept for the record. Live open work is `tasks/todo.md`.
 
 ### 1. QA Validation Testing [COMPLETE - Feb 3, 2026]
 All 15 test FNOL files processed successfully. Policy number extraction working correctly.
@@ -430,6 +439,9 @@ All 15 test FNOL files processed successfully. Policy number extraction working 
 - All confidence scores high (0.92-0.99)
 
 ### 3. UI Documentation
+Superseded: every bullet below was delivered in `docs/user-guide.md` under
+Milestone 10. Kept unchecked as written.
+
 Create user documentation for the dashboard:
 - [ ] Dashboard overview - what each stat means
 - [ ] Claims list - how to filter and search
@@ -440,34 +452,23 @@ Create user documentation for the dashboard:
 - [ ] Glossary of terms (severity buckets, recommended actions, etc.)
 
 ### 4. Additional Focus Areas for Next Session
-- **Prompt Engineering**: Review and tune LLM prompt for better accuracy
-- **Guardrails Tuning**: Adjust keyword lists based on test results
-- **Error Handling**: Improve error messages shown in UI
-- **Confidence Calibration**: Review confidence thresholds
-- **Audit Trail**: Consider adding detailed logging for compliance
-- **User Authentication**: Plan for admin login (currently no auth)
+Moved to `tasks/todo.md` (prompt tuning, guardrail keyword tuning, UI error
+messages, confidence calibration, compliance logging, admin auth — roadmap P1).
 
 ### 5. Resume Local Environment
-```bash
-# Full stack (schema + seed + ring + provision + app), from empty if you add -v:
-docker compose up --build            # add `down -v` first for a true cold start
-
-# Or DB + pgAdmin only, then run the app on the host:
-docker compose up -d db pgadmin
-python -m app.database.seed && python -m app.database.seed_ring
-python -m app.agent.provision        # read-only agent role, else agent endpoints 503
-uvicorn app.main:app --reload
-```
-Compose DB volume is `fnol_pgdata` on host port 5433. The old hand-started
-`fnol-db` (volume `fnol_postgres_data`) is stopped; `docker start fnol-db` revives
-that separate DB if needed.
-- API: http://localhost:8000/docs
-- Dashboard: http://localhost:8000/dashboard
-- pgAdmin: http://localhost:8080 (admin@admin.com / admin)
+Moved to the `Makefile` (`make db`, `make seed`, `make run`) and the command list
+in `AGENTS.md`. The compose DB volume is `fnol_pgdata` on host port 5433; the old
+hand-started `fnol-db` container (volume `fnol_postgres_data`) is a separate,
+stopped database and only one of the two can bind 5433.
 
 ---
 
 ## API Endpoints
+
+A snapshot of the HTTP surface as of 2026-07-17, before the Track 2 agent routes.
+The routers are the source of truth: `app/api/routes.py`,
+`app/api/dashboard_routes.py`, `app/api/agent_routes.py`,
+`app/api/agent_dashboard_routes.py`.
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|

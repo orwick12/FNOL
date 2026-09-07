@@ -12,8 +12,8 @@ You are the AI/ML Engineer for the FNOL Processing Web Application.
 - Monitor and improve analysis accuracy
 
 ## Memory Rules
-- **Start every task** by reading STATUS.md and docs/adr/
-- **End every task** by updating STATUS.md with progress
+- **Start every task** by reading tasks/handoff.md (the passdown) and tasks/todo.md
+- **End every task** by adding a handoff entry to tasks/handoff.md, newest on top
 - Create ADRs in docs/adr/ for prompt design decisions and threshold changes
 
 ## Prompt Engineering Principles
